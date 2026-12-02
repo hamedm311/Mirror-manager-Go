@@ -1,0 +1,80 @@
+mirrors:
+  # OK: trace, D1 D4 S1
+  - id: debian
+    name: Debian
+    category: debian
+    volume: mnt2
+    path: /mnt2/debian
+    enabled: true
+    upstreams: ["rsync://ftp.tr.debian.org/debian/"]
+    schedule: "7 */12 * * *"
+    profile: legacy-debian
+    trace: {file: project/trace/mirror.hostbaran.com, hostname: mirror.hostbaran.com}
+    health: {kind: apt}
+  # UNEXPECTED: other profile than the cron flags
+  - id: kali
+    name: Kali
+    category: debian
+    volume: mnt2
+    path: /mnt2/kali
+    upstreams: ["rsync://mirror.netcologne.de/kali"]
+    schedule: "0 5,17 * * *"
+    profile: legacy-debian
+    legacy_lock: /var/run/kali_rsync.lock
+    health: {kind: apt}
+  # UNEXPECTED: lock differs from the cron flock
+  - id: almalinux
+    name: AlmaLinux
+    category: rhel
+    volume: mnt
+    path: /mnt/almalinux
+    upstreams: ["rsync://mirror.grid.uchicago.edu/alma/"]
+    schedule: "0 0,12 * * *"
+    profile: legacy-rhel
+    excludes: [".~tmp~"]
+    legacy_lock: /var/run/other.lock
+    health: {kind: yum}
+  # UNEXPECTED: hours changed
+  - id: epel
+    name: EPEL
+    category: rhel
+    volume: mnt
+    path: /mnt/epel
+    upstreams: ["rsync://ftp.fau.de/epel"]
+    schedule: "30 1,13 * * *"
+    profile: legacy-rhel
+    excludes: [".~tmp~"]
+    legacy_lock: /var/run/epel_rsync.lock
+    health: {kind: yum}
+  # OK (script, D5 S1) + note: paused in the old DB
+  - id: ubuntu
+    name: Ubuntu
+    category: debian
+    volume: mnt
+    path: /mnt/ubuntu
+    upstreams: ["rsync://archive.ubuntu.com/ubuntu/"]
+    schedule: "10 */6 * * *"
+    profile: script
+    script: /root/archive.sh
+    health: {kind: apt}
+  # NOTE: only in the old DB (crontab line commented out)
+  - id: raspbian
+    name: Raspbian
+    category: debian
+    volume: mnt2
+    path: /mnt2/raspbian
+    upstreams: ["rsync://archive.raspbian.org/archive"]
+    schedule: "5 */12 * * *"
+    profile: legacy-debian
+    io_timeout: 600s
+    health: {kind: apt}
+  # NOTE: new mirror without an old counterpart
+  - id: fresh
+    name: Fresh
+    category: app
+    volume: mnt
+    path: /mnt/fresh
+    upstreams: ["rsync://fresh.example.org/fresh/"]
+    schedule: "0 4 * * *"
+    profile: rsync-archive
+    health: {kind: generic, sentinel: TIME}

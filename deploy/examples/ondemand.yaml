@@ -1,0 +1,25 @@
+# /etc/mirrord/ondemand.yaml — instant mirrors ("میرور لحظه‌ای", pull-through cache).
+# First request of a file: nginx misses on disk -> fetcher downloads it from the
+# origin, stores it under root/<path>, answers with X-Accel-Redirect; every later
+# request is served by nginx from disk. Generate yours with `mirrord import-legacy`.
+# Migration: the old fetcher ran as root, so existing roots are root:root. The new
+# fetcher runs as fetch_user and must own them: `chown -R mirrord-fetch: <root>`
+# for every root below (it logs "unwritable_dirs" at start/reload otherwise).
+# enabled: false keeps serving cached files; only misses answer 404.
+mirrors:
+  - id: repo-example-com
+    domain: repo.mirror.example.com
+    aliases: [repo2.mirror.example.com]
+    enabled: true
+    origin: https://repo.example.com
+    redirect_hosts: [cdn.example.net]     # hosts a 3xx from the origin may point to
+    root: /mnt/repo.example.com           # must be under a volume mount
+    ttl: 0s                               # 0 = classic: fetch once, keep forever
+    stale_grace: 24h                      # ttl > 0 only: serve stale on origin errors
+    max_concurrent: 4
+    max_file_mb: 4096
+    max_cache_mb: 0                       # 0 = unlimited
+    fetch_connections: 8                  # 1..16 parallel ranged connections
+    parallel_min_mb: 2
+    tls:
+      mode: acme                          # none | acme | manual

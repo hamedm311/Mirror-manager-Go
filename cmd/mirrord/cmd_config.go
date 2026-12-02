@@ -1,0 +1,242 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/hamedm311/Mirror-manager-Go/internal/config"
+	"github.com/hamedm311/Mirror-manager-Go/internal/legacy"
+	"github.com/hamedm311/Mirror-manager-Go/internal/site"
+)
+
+// defaultConfigDir is the production config dir; MIRRORD_CONFIG_DIR overrides it.
+func defaultConfigDir() string {
+	if d := os.Getenv("MIRRORD_CONFIG_DIR"); d != "" {
+		return d
+	}
+	return "/etc/mirrord"
+}
+
+// runCheckConfig implements "mirrord check-config [-dir DIR]": it validates
+// the YAML files and prints the resolved argv of every mirror. Exit status 0
+// = valid, 1 = invalid, 2 = usage.
+func runCheckConfig(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("check-config", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dir := fs.String("dir", defaultConfigDir(), "config directory")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintln(stderr, "usage: mirrord check-config [-dir DIR]")
+		return 2
+	}
+	cfg, err := config.Load(*dir)
+	if err != nil {
+		fmt.Fprintf(stderr, "config in %s is INVALID:\n", *dir)
+		for _, e := range flattenErrors(err) {
+			fmt.Fprintf(stderr, "  - %v\n", e)
+		}
+		return 1
+	}
+	failed := false
+	for _, m := range cfg.Mirrors {
+		state := "enabled"
+		if !m.Enabled {
+			state = "disabled"
+		}
+		fmt.Fprintf(stdout, "# %s (%s, profile %s, schedule %q UTC, volume %s)\n", m.ID, state, m.Profile, m.Schedule, m.Volume)
+		ups := m.Upstreams
+		if p, _ := config.LookupProfile(m.Profile); p.Script {
+			ups = []string{""}
+		}
+		for _, up := range ups {
+			argv, err := m.Argv(cfg.Global, up)
+			if err != nil {
+				fmt.Fprintf(stderr, "%s: %v\n", m.ID, err)
+				failed = true
+				continue
+			}
+			fmt.Fprintln(stdout, shellQuote(argv))
+		}
+	}
+	for _, o := range cfg.OnDemand {
+		fmt.Fprintf(stdout, "# instant %s: %s -> %s (root %s, ttl %s)\n", o.ID, o.Domain, o.Origin, o.Root, o.TTL)
+	}
+	if !checkSiteData(cfg, *dir, stdout, stderr) {
+		failed = true
+	}
+	if failed {
+		return 1
+	}
+	fmt.Fprintf(stdout, "OK: %d mirrors, %d instant mirrors, %d volumes\n", len(cfg.Mirrors), len(cfg.OnDemand), len(cfg.Global.Volumes))
+	return 0
+}
+
+// siteDataPath returns the site.yaml to check: site.data_file, except that a
+// file configured under the production config dir is looked up in dir (so
+// "check-config -dir deploy/examples" checks the example next to the others).
+func siteDataPath(cfg *config.Config, dir string) string {
+	p := cfg.Global.Site.DataFile
+	if filepath.Dir(p) == "/etc/mirrord" {
+		return filepath.Join(dir, filepath.Base(p))
+	}
+	return p
+}
+
+// checkSiteData validates site.yaml and renders the public site in memory
+// against the loaded mirrors. A missing file is only a warning (the agent
+// then skips the site build); a present but invalid one fails the check.
+func checkSiteData(cfg *config.Config, dir string, stdout, stderr io.Writer) bool {
+	path := siteDataPath(cfg, dir)
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintf(stderr, "warning: site data %s does not exist; the public site will not be built\n", path)
+		return true
+	}
+	data, err := site.LoadData(path)
+	if err == nil {
+		err = site.Check(site.Input{Config: cfg, Data: data})
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "site data %s is INVALID:\n", path)
+		for _, e := range flattenErrors(err) {
+			fmt.Fprintf(stderr, "  - %v\n", e)
+		}
+		return false
+	}
+	fmt.Fprintf(stdout, "# site %s: %d entries\n", path, len(data.Mirrors))
+	return true
+}
+
+// runImportLegacy implements "mirrord import-legacy -db FILE -out DIR [-force]".
+func runImportLegacy(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("import-legacy", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	db := fs.String("db", "", "old mirror-manager SQLite DB (opened read-only)")
+	out := fs.String("out", "", "directory to write mirrors.yaml and ondemand.yaml into")
+	force := fs.Bool("force", false, "overwrite existing files")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *db == "" || *out == "" || fs.NArg() != 0 {
+		fmt.Fprintln(stderr, "usage: mirrord import-legacy -db FILE -out DIR [-force]")
+		return 2
+	}
+	res, err := legacy.Import(*db)
+	if err != nil {
+		fmt.Fprintf(stderr, "import-legacy: %v\n", err)
+		return 1
+	}
+	targets := []string{filepath.Join(*out, config.MirrorsFileName), filepath.Join(*out, config.OnDemandFileName)}
+	if !*force {
+		for _, t := range targets {
+			if _, err := os.Lstat(t); err == nil {
+				fmt.Fprintf(stderr, "import-legacy: %s exists (use -force to overwrite)\n", t)
+				return 1
+			} else if !errors.Is(err, os.ErrNotExist) {
+				fmt.Fprintf(stderr, "import-legacy: %v\n", err)
+				return 1
+			}
+		}
+	}
+	if err := os.MkdirAll(*out, 0o755); err != nil {
+		fmt.Fprintf(stderr, "import-legacy: %v\n", err)
+		return 1
+	}
+	header := fmt.Sprintf("# Generated by mirrord import-legacy from %s at %s.\n# Review the warnings printed by the import before using this file.\n",
+		filepath.Base(*db), time.Now().UTC().Format(time.RFC3339))
+	if err := writeYAML(targets[0], header, res.Mirrors); err != nil {
+		fmt.Fprintf(stderr, "import-legacy: %v\n", err)
+		return 1
+	}
+	if err := writeYAML(targets[1], header, res.OnDemand); err != nil {
+		fmt.Fprintf(stderr, "import-legacy: %v\n", err)
+		return 1
+	}
+
+	// Validate the result against the imported volumes so problems show up now.
+	cfg := &config.Config{Dir: *out, Global: config.Global{Volumes: res.Volumes}, Mirrors: res.Mirrors.Mirrors, OnDemand: res.OnDemand.Mirrors}
+	config.ApplyDefaults(cfg)
+	warnings := res.Warnings
+	if err := cfg.Validate(); err != nil {
+		for _, e := range flattenErrors(err) {
+			warnings = append(warnings, "validation: "+e.Error())
+		}
+	}
+	for _, w := range warnings {
+		fmt.Fprintf(stderr, "warning: %s\n", w)
+	}
+	fmt.Fprintf(stdout, "wrote %s (%d mirrors) and %s (%d instant mirrors), %d warnings\n",
+		targets[0], len(res.Mirrors.Mirrors), targets[1], len(res.OnDemand.Mirrors), len(warnings))
+	if len(res.Volumes) > 0 {
+		var buf bytes.Buffer
+		if err := legacy.EncodeYAML(&buf, map[string]any{"volumes": res.Volumes}); err == nil {
+			fmt.Fprintf(stdout, "\n# volumes for %s (from the old storage_locations):\n%s", config.GlobalFileName, buf.Bytes())
+		}
+	}
+	return 0
+}
+
+func writeYAML(path, header string, v any) error {
+	var buf bytes.Buffer
+	if err := legacy.EncodeYAML(&buf, v); err != nil {
+		return fmt.Errorf("encode %s: %w", path, err)
+	}
+	b := buf.Bytes()
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".import-*.yaml")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.WriteString(header); err == nil {
+		_, err = tmp.Write(b)
+	}
+	if err == nil {
+		err = tmp.Chmod(0o644)
+	}
+	if err == nil {
+		err = tmp.Sync()
+	}
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return fmt.Errorf("write %s: %w", path, err)
+	}
+	return nil
+}
+
+// flattenErrors unwraps errors.Join trees into a flat list.
+func flattenErrors(err error) []error {
+	if j, ok := err.(interface{ Unwrap() []error }); ok {
+		var out []error
+		for _, e := range j.Unwrap() {
+			out = append(out, flattenErrors(e)...)
+		}
+		return out
+	}
+	return []error{err}
+}
+
+// shellQuote renders argv for display (single-quoting anything unusual).
+func shellQuote(argv []string) string {
+	q := make([]string, len(argv))
+	for i, a := range argv {
+		if a != "" && strings.Trim(a, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./:=,+@%") == "" {
+			q[i] = a
+		} else {
+			q[i] = "'" + strings.ReplaceAll(a, "'", `'\''`) + "'"
+		}
+	}
+	return strings.Join(q, " ")
+}

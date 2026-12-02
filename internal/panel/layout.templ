@@ -1,0 +1,136 @@
+package panel
+
+import "net/http"
+
+templ layout(c *Ctx, title string) {
+	<!DOCTYPE html>
+	<html lang={ c.Lang } dir={ c.Dir() }>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="color-scheme" content="light dark"/>
+			<meta name="referrer" content="same-origin"/>
+			<title>{ title } · { c.T("app.name") }</title>
+			<link rel="stylesheet" href="/static/app.css"/>
+			<script src="/static/app.js" defer></script>
+		</head>
+		<body class={ "lang-" + c.Lang }>
+			<a class="skip" href="#main">{ c.T("nav.skip") }</a>
+			<header class="topbar">
+				<a class="brand" href="/">
+					<span class="brand-mark" aria-hidden="true"></span>
+					<span>{ c.T("app.name") }</span>
+				</a>
+				<div class="topbar-end">
+					<a class="btn btn-ghost btn-sm" href={ templ.URL(c.LangURL()) } hreflang={ c.OtherLang() }>{ c.T("lang.switch") }</a>
+					if c.User != nil {
+						<span class="whoami" title={ c.T("role." + c.User.Role) }>
+							{ c.User.Name }
+							<span class="chip">{ c.T("role." + c.User.Role) }</span>
+						</span>
+						<form method="post" action="/logout" class="inline">
+							@csrfField(c)
+							<button class="btn btn-ghost btn-sm" type="submit">{ c.T("nav.logout") }</button>
+						</form>
+					}
+				</div>
+			</header>
+			<div class={ "shell", templ.KV("shell-anon", c.User == nil) }>
+				if c.User != nil {
+					<nav class="sidenav" aria-label={ c.T("nav.label") }>
+						@navLink(c, "dashboard", "/", "nav.dashboard", 0)
+						@navLink(c, "mirrors", "/mirrors", "nav.mirrors", 0)
+						@navLink(c, "queue", "/queue", "nav.queue", 0)
+						@navLink(c, "volumes", "/volumes", "nav.volumes", 0)
+						@navLink(c, "instant", "/instant", "nav.instant", 0)
+						@navLink(c, "notifications", "/notifications", "nav.notifications", c.Unread)
+						if c.Can("operator") {
+							@navLink(c, "config", "/config", "nav.config", 0)
+						}
+						if c.Can("admin") {
+							@navLink(c, "users", "/users", "nav.users", 0)
+							@navLink(c, "audit", "/audit", "nav.audit", 0)
+						}
+					</nav>
+				}
+				<main id="main" class="main">
+					if c.Flash != nil {
+						@flashBox(c)
+					}
+					{ children... }
+				</main>
+			</div>
+			<footer class="foot">
+				<span>{ c.T("app.footer") }</span>
+				if c.Version != "" {
+					<span class="mono">{ c.Version }</span>
+				}
+			</footer>
+		</body>
+	</html>
+}
+
+templ navLink(c *Ctx, section, href, key string, count int) {
+	<a href={ templ.URL(href) } class={ "nav-link", templ.KV("active", c.Section == section) }
+		if c.Section == section {
+			aria-current="page"
+		}
+	>
+		<span>{ c.T(key) }</span>
+		if count > 0 {
+			<span class="count" title={ c.T("nav.unread") }>{ itoaI(count) }</span>
+		}
+	</a>
+}
+
+templ csrfField(c *Ctx) {
+	<input type="hidden" name="csrf" value={ c.CSRF }/>
+}
+
+templ flashBox(c *Ctx) {
+	<div class={ "flash", templ.KV("flash-ok", c.Flash.OK), templ.KV("flash-err", !c.Flash.OK) } role="status">
+		<strong>{ c.T(c.Flash.Key) }</strong>
+		if c.Flash.Detail != "" {
+			<span class="flash-detail">{ c.Flash.Detail }</span>
+		}
+	</div>
+}
+
+templ pageHead(title string) {
+	<div class="page-head">
+		<h1>{ title }</h1>
+		<div class="page-actions">
+			{ children... }
+		</div>
+	</div>
+}
+
+templ healthBadge(c *Ctx, h string) {
+	<span class={ "badge h-" + h }><span class="dot" aria-hidden="true"></span>{ c.T("health." + h) }</span>
+}
+
+templ stateBadge(c *Ctx, st string) {
+	<span class={ "badge s-" + st }>{ c.T("state." + st) }</span>
+}
+
+templ sevBadge(c *Ctx, sev string) {
+	<span class={ "badge sev-" + sev }>{ c.T("sev." + sev) }</span>
+}
+
+templ emptyRow(c *Ctx, cols int, key string) {
+	<tr><td class="empty" colspan={ itoaI(cols) }>{ c.T(key) }</td></tr>
+}
+
+templ agentDown(c *Ctx) {
+	<div class="alert alert-warn" role="alert">{ c.T("agent.down") }</div>
+}
+
+templ errorPage(c *Ctx, status int, key string) {
+	@layout(c, c.T("err.title")) {
+		<section class="card narrow center">
+			<p class="err-code mono">{ itoaI(status) } · { http.StatusText(status) }</p>
+			<h1>{ c.T(key) }</h1>
+			<p><a class="btn" href="/">{ c.T("nav.home") }</a></p>
+		</section>
+	}
+}

@@ -1,0 +1,52 @@
+# Reconstructed root crontab of the old (pre-manager) system, 22 sync tasks.
+# Sources: lines marked [fixture] are copied verbatim from the old repo's
+# tests/test_import_cron.py REAL sample ("faithful sample of the real crontab");
+# lines marked [docs] are rebuilt from docs/04-migration.md section 3 and
+# docs/INVENTORY.md (flags quoted there, "same as debian/arch/cloudlinux" rows
+# expanded). The real crontab backup (/opt/mirror-manager/backups/crontab.root.*)
+# is NOT in the repo. See docs/adr/0001-rsync-profiles.md.
+# [fixture]
+0 */6 * * * /root/archive.sh
+# [fixture]
+0 */6 * * * /root/releases.sh
+# [fixture]
+0   0,12 * * * /usr/bin/flock -n /var/run/alma_rsync.lock -c "/usr/bin/rsync -rlptvSH --exclude='.~tmp~' --delete-delay --delay-updates rsync://mirror.grid.uchicago.edu/alma/ /mnt/almalinux/"
+# [fixture]
+30  0,12 * * * /usr/bin/flock -n /var/run/epel_rsync.lock -c "/usr/bin/rsync -rlptvSH --exclude='.~tmp~' --delete-delay --delay-updates rsync://ftp.fau.de/epel /mnt/epel/"
+# [fixture]
+30  1,13 * * * /usr/bin/flock -n /var/run/clrepo_rsync.lock -c "/usr/bin/rsync -avH --numeric-ids --safe-links --delete-delay --delay-updates rsync://rsync.upstream.cloudlinux.com/CLOUDLINUX/ /mnt/repo.cloudlinux.com/cloudlinux/"
+# [docs]
+0   1,13 * * * /usr/bin/flock -n /var/run/swng_rsync.lock -c "/usr/bin/rsync -avH --numeric-ids --safe-links --delete-delay --delay-updates rsync://rsync.upstream.cloudlinux.com/SWNG/ /mnt/repo.cloudlinux.com/swng/"
+# [docs]
+0   2,14 * * * /usr/bin/flock -n /var/run/plesk-lin_rsync.lock -c "/usr/bin/rsync -avH --numeric-ids --safe-links --delete-delay --delay-updates rsync://rsync.autoinstall.plesk.com/autoinstall /mnt/plesk/autoinstall"
+# [docs]
+30  2,14 * * * /usr/bin/flock -n /var/run/plesk-win_rsync.lock -c "/usr/bin/rsync -avH --numeric-ids --safe-links --delete-delay --delay-updates rsync://rsync.autoinstall-win.plesk.com/autoinstall /mnt/plesk/autoinstall-win"
+# [fixture]
+0   3,15 * * * /usr/bin/flock -n /var/run/mariadb_rsync.lock -c "/usr/bin/rsync -a --partial --delete-after --delay-updates mirror.netcologne.de::mariadb /mnt2/mariadb/"
+# [fixture]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 rsync://ftp.tr.debian.org/debian/ /mnt2/debian/ && date -u > /mnt2/debian/project/trace/mirror.hostbaran.com
+# [fixture]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 rsync://ftp.tr.debian.org/debian-security/ /mnt2/debian-security/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 rsync://cdimage.debian.org/debian-cd/ /mnt2/debian-cd/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 rsync-packages.linuxmint.com::packages /mnt2/linuxmint/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 pub.linuxmint.com::pub /mnt2/linuxmint-iso/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 archive.raspbian.org::archive /mnt3/raspbian/
+# [fixture]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 ftp.halifax.rwth-aachen.de::manjaro /mnt3/manjaro/
+# [docs] (the fixture has "rsync://ftp.se.freebsd.org::FreeBSD", which rsync cannot parse;
+# INVENTORY.md, written from the live crontab, has the host::module form used here)
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 ftp.se.freebsd.org::FreeBSD /mnt3/freebsd/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 ftp.fau.de::gentoo /mnt3/gentoo/
+# [docs]
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 ftp.fau.de::gentoo-portage /mnt3/gentoo-portage/
+# [fixture]
+30  3,15 * * * /usr/bin/flock -n /var/run/arch_rsync.lock -c "/usr/bin/rsync -v --perms --recursive --times --links --hard-links --stats --partial --delete-after --delay-updates rsync://mirror.rackspace.com/archlinux/ /mnt2/archlinux/"
+# [fixture]
+0 5,17 * * * /usr/bin/flock -n /var/run/kali_rsync.lock -c "/usr/bin/rsync -v --perms --recursive --times --links --hard-links --stats --partial --delete-after --delay-updates mirror.netcologne.de::kali /mnt2/kali/"
+# [docs]
+30 5,17 * * * /usr/bin/flock -n /var/run/kaliimg_rsync.lock -c "/usr/bin/rsync -v --perms --recursive --times --links --hard-links --stats --partial --delete-after --delay-updates mirror.netcologne.de::kali-images /mnt2/kali-images/"

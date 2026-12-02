@@ -1,0 +1,18 @@
+receiving incremental file list
+
+Number of files: 1,234,567 (reg: 1,200,000, dir: 34,567)
+Number of created files: 1,024 (reg: 1,000, dir: 24)
+Number of deleted files: 7 (reg: 7)
+Number of regular files transferred: 1,100
+Total file size: 4.82T bytes
+Total transferred file size: 1.23G bytes
+Literal data: 1.20G bytes
+Matched data: 34.57M bytes
+File list size: 65.54K
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 1.23K
+Total bytes received: 1.23G
+
+sent 1.23K bytes  received 1.23G bytes  2.46M bytes/sec
+total size is 4.82T  speedup is 3,912.20

@@ -1,0 +1,315 @@
+{
+ "almalinux": {
+  "argv": [
+   "/usr/bin/rsync",
+   "--exclude=.~tmp~",
+   "-rlptvSH",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://mirror.grid.uchicago.edu/alma/",
+   "/mnt/almalinux"
+  ],
+  "legacy_lock": "/var/run/alma_rsync.lock"
+ },
+ "archlinux": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-v",
+   "--perms",
+   "--recursive",
+   "--times",
+   "--links",
+   "--hard-links",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--stats",
+   "rsync://mirror.rackspace.com/archlinux/",
+   "/mnt2/archlinux"
+  ],
+  "legacy_lock": "/var/run/arch_rsync.lock"
+ },
+ "cloudlinux": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--safe-links",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://rsync.upstream.cloudlinux.com/CLOUDLINUX/",
+   "/mnt/repo.cloudlinux.com/cloudlinux"
+  ],
+  "legacy_lock": "/var/run/clrepo_rsync.lock"
+ },
+ "cloudlinux-swng": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--safe-links",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://rsync.upstream.cloudlinux.com/SWNG/",
+   "/mnt/repo.cloudlinux.com/swng"
+  ],
+  "legacy_lock": "/var/run/swng_rsync.lock"
+ },
+ "debian": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "rsync://ftp.tr.debian.org/debian/",
+   "/mnt2/debian"
+  ],
+  "legacy_lock": null
+ },
+ "debian-cd": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "rsync://cdimage.debian.org/debian-cd/",
+   "/mnt2/debian-cd"
+  ],
+  "legacy_lock": null
+ },
+ "debian-security": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "rsync://ftp.tr.debian.org/debian-security/",
+   "/mnt2/debian-security"
+  ],
+  "legacy_lock": "/var/run/debsec_rsync.lock"
+ },
+ "epel": {
+  "argv": [
+   "/usr/bin/rsync",
+   "--exclude=.~tmp~",
+   "-rlptvSH",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://ftp.fau.de/epel",
+   "/mnt/epel"
+  ],
+  "legacy_lock": "/var/run/epel_rsync.lock"
+ },
+ "freebsd": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "ftp.se.freebsd.org::FreeBSD",
+   "/mnt3/freebsd"
+  ],
+  "legacy_lock": null
+ },
+ "gentoo": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "ftp.fau.de::gentoo",
+   "/mnt3/gentoo"
+  ],
+  "legacy_lock": null
+ },
+ "gentoo-portage": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "ftp.fau.de::gentoo-portage",
+   "/mnt3/gentoo-portage"
+  ],
+  "legacy_lock": null
+ },
+ "kali": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-v",
+   "--perms",
+   "--recursive",
+   "--times",
+   "--links",
+   "--hard-links",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--stats",
+   "mirror.netcologne.de::kali",
+   "/mnt2/kali"
+  ],
+  "legacy_lock": "/var/run/kali_rsync.lock"
+ },
+ "kali-images": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-v",
+   "--perms",
+   "--recursive",
+   "--times",
+   "--links",
+   "--hard-links",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--stats",
+   "mirror.netcologne.de::kali-images",
+   "/mnt2/kali-images"
+  ],
+  "legacy_lock": "/var/run/kaliimg_rsync.lock"
+ },
+ "linuxmint": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "rsync-packages.linuxmint.com::packages",
+   "/mnt2/linuxmint"
+  ],
+  "legacy_lock": null
+ },
+ "linuxmint-iso": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "pub.linuxmint.com::pub",
+   "/mnt2/linuxmint-iso"
+  ],
+  "legacy_lock": null
+ },
+ "manjaro": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "ftp.halifax.rwth-aachen.de::manjaro",
+   "/mnt3/manjaro"
+  ],
+  "legacy_lock": null
+ },
+ "mariadb": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-a",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--stats",
+   "mirror.netcologne.de::mariadb",
+   "/mnt2/mariadb"
+  ],
+  "legacy_lock": "/var/run/mariadb_rsync.lock"
+ },
+ "plesk-linux": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--safe-links",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://rsync.autoinstall.plesk.com/autoinstall",
+   "/mnt/plesk/autoinstall"
+  ],
+  "legacy_lock": "/var/run/plesk-lin_rsync.lock"
+ },
+ "plesk-win": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--safe-links",
+   "--delete-delay",
+   "--delay-updates",
+   "--stats",
+   "rsync://rsync.autoinstall-win.plesk.com/autoinstall",
+   "/mnt/plesk/autoinstall-win"
+  ],
+  "legacy_lock": "/var/run/plesk-win_rsync.lock"
+ },
+ "raspbian": {
+  "argv": [
+   "/usr/bin/rsync",
+   "-avH",
+   "--numeric-ids",
+   "--partial",
+   "--delete-after",
+   "--delay-updates",
+   "--timeout=600",
+   "--stats",
+   "archive.raspbian.org::archive",
+   "/mnt3/raspbian"
+  ],
+  "legacy_lock": null
+ },
+ "ubuntu": {
+  "argv": [
+   "/bin/sh",
+   "/root/archive.sh"
+  ],
+  "legacy_lock": null
+ },
+ "ubuntu-releases": {
+  "argv": [
+   "/bin/sh",
+   "/root/releases.sh"
+  ],
+  "legacy_lock": null
+ }
+}

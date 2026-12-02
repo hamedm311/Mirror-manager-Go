@@ -1,0 +1,282 @@
+package panel
+
+templ notificationsPage(c *Ctx, d notesData) {
+	@layout(c, c.T("notes.title")) {
+		@pageHead(c.T("notes.title")) {
+			if d.UnreadOnly {
+				<a class="btn btn-ghost btn-sm" href="/notifications">{ c.T("notes.show_all") }</a>
+			} else {
+				<a class="btn btn-ghost btn-sm" href="/notifications?unread=1">{ c.T("notes.show_unread") }</a>
+			}
+			if c.Can("operator") && c.Unread > 0 {
+				<form method="post" action="/notifications/read" class="inline" data-confirm={ c.T("confirm.read_all") }>
+					@csrfField(c)
+					<input type="hidden" name="all" value="1"/>
+					<button class="btn btn-sm" type="submit">{ c.T("notes.mark_all") }</button>
+				</form>
+			}
+		}
+		<section class="card table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("col.time") }</th>
+						<th>{ c.T("notes.severity") }</th>
+						<th>{ c.T("notes.event") }</th>
+						<th>{ c.T("notes.subject") }</th>
+						<th>{ c.T("notes.message") }</th>
+						<th>{ c.T("notes.delivered") }</th>
+						<th><span class="sr-only">{ c.T("notes.read") }</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(d.Notes) == 0 {
+						@emptyRow(c, 7, "notes.none")
+					}
+					for _, n := range d.Notes {
+						<tr class={ templ.KV("unread", !n.Read) }>
+							<td class="nowrap">{ c.Time(n.TS) }</td>
+							<td>@sevBadge(c, n.Severity)</td>
+							<td>{ c.T("event." + n.Event) }</td>
+							<td>{ n.Subject }</td>
+							<td class="pre-line">{ n.Message }</td>
+							<td class="mono small" dir="ltr">{ n.Delivered }</td>
+							<td>
+								if !n.Read && c.Can("operator") {
+									<form method="post" action="/notifications/read" class="inline">
+										@csrfField(c)
+										<input type="hidden" name="id" value={ itoa(n.ID) }/>
+										<button class="btn btn-ghost btn-sm" type="submit">{ c.T("notes.mark_read") }</button>
+									</form>
+								} else if n.Read {
+									<span class="muted small">{ c.T("notes.read") }</span>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			<nav class="pager">
+				if d.Before > 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL(notesURL(d.UnreadOnly, 0)) }>{ c.T("pager.newest") }</a>
+				}
+				if d.NextBefore > 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL(notesURL(d.UnreadOnly, d.NextBefore)) }>{ c.T("pager.older") }</a>
+				}
+			</nav>
+		</section>
+	}
+}
+
+templ usersPage(c *Ctx, rows []userRow) {
+	@layout(c, c.T("users.title")) {
+		@pageHead(c.T("users.title"))
+		<section class="card table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("users.name") }</th>
+						<th>{ c.T("users.role") }</th>
+						<th>{ c.T("users.totp") }</th>
+						<th>{ c.T("users.status") }</th>
+						<th class="num">{ c.T("users.sessions") }</th>
+						<th>{ c.T("users.created") }</th>
+						<th>{ c.T("users.actions") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, x := range rows {
+						<tr>
+							<td>
+								<strong>{ x.User.Name }</strong>
+								if x.Self {
+									<span class="chip">{ c.T("users.you") }</span>
+								}
+							</td>
+							<td>
+								<form method="post" action={ templ.URL("/users/" + x.User.Name + "/role") } class="inline form-row"
+									data-confirm={ c.Tf("confirm.role", x.User.Name) }>
+									@csrfField(c)
+									<label class="sr-only" for={ "role-" + x.User.Name }>{ c.T("users.role") }</label>
+									<select name="role" id={ "role-" + x.User.Name }>
+										for _, r := range []string{"viewer", "operator", "admin"} {
+											<option value={ r } selected?={ x.User.Role == r }>{ c.T("role." + r) }</option>
+										}
+									</select>
+									<button class="btn btn-sm" type="submit">{ c.T("users.set_role") }</button>
+								</form>
+							</td>
+							<td>
+								if x.User.TOTPSecret != "" {
+									<span class="badge h-healthy">{ c.T("users.totp_on") }</span>
+								} else {
+									<span class="badge">{ c.T("users.totp_off") }</span>
+								}
+							</td>
+							<td>
+								if !x.User.Active {
+									<span class="badge">{ c.T("users.inactive") }</span>
+								} else if x.User.LockedUntil > c.Now.Unix() {
+									<span class="badge sev-warn">{ c.T("users.locked") }</span>
+								} else {
+									<span class="badge h-healthy">{ c.T("users.active") }</span>
+								}
+							</td>
+							<td class="num">{ itoaI(x.Sessions) }</td>
+							<td class="nowrap">{ c.Time(x.User.CreatedAt) }</td>
+							<td class="actions-cell">
+								<form method="post" action={ templ.URL("/users/" + x.User.Name + "/password") } class="inline form-row"
+									data-confirm={ c.Tf("confirm.password", x.User.Name) }>
+									@csrfField(c)
+									<label class="sr-only" for={ "pw-" + x.User.Name }>{ c.T("users.new_password") }</label>
+									<input type="password" name="password" id={ "pw-" + x.User.Name } required minlength="10" maxlength="1024" autocomplete="new-password" placeholder={ c.T("users.new_password") }/>
+									<button class="btn btn-sm" type="submit">{ c.T("users.reset_password") }</button>
+								</form>
+								<form method="post" action={ templ.URL("/users/" + x.User.Name + "/revoke") } class="inline"
+									data-confirm={ c.Tf("confirm.revoke", x.User.Name) }>
+									@csrfField(c)
+									<button class="btn btn-sm" type="submit">{ c.T("users.revoke") }</button>
+								</form>
+								if x.User.TOTPSecret != "" {
+									<form method="post" action={ templ.URL("/users/" + x.User.Name + "/totp-reset") } class="inline"
+										data-confirm={ c.Tf("confirm.totp_reset", x.User.Name) }>
+										@csrfField(c)
+										<button class="btn btn-danger btn-sm" type="submit">{ c.T("users.totp_reset") }</button>
+									</form>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+		<section class="card">
+			<h2>{ c.T("users.add") }</h2>
+			<form method="post" action="/users" class="form form-row">
+				@csrfField(c)
+				<label class="field">
+					<span>{ c.T("users.name") }</span>
+					<input type="text" name="name" required maxlength="32" pattern="[a-z][a-z0-9_.\-]{0,31}" autocomplete="off" dir="ltr"/>
+				</label>
+				<label class="field">
+					<span>{ c.T("users.role") }</span>
+					<select name="role">
+						for _, r := range []string{"viewer", "operator", "admin"} {
+							<option value={ r }>{ c.T("role." + r) }</option>
+						}
+					</select>
+				</label>
+				<label class="field">
+					<span>{ c.T("users.password") }</span>
+					<input type="password" name="password" required minlength="10" maxlength="1024" autocomplete="new-password"/>
+				</label>
+				<button class="btn btn-primary" type="submit">{ c.T("users.create") }</button>
+			</form>
+			<p class="small muted">{ c.T("users.hint") }</p>
+		</section>
+	}
+}
+
+templ auditPage(c *Ctx, d auditData) {
+	@layout(c, c.T("audit.title")) {
+		@pageHead(c.T("audit.title")) {
+			<span class="muted small">{ c.Tf("audit.total", d.Total) }</span>
+		}
+		<form method="get" action="/audit" class="filters card" role="search">
+			<label class="field">
+				<span>{ c.T("audit.actor") }</span>
+				<input type="text" name="actor" value={ d.Filter.Actor } maxlength="100" dir="ltr"/>
+			</label>
+			<label class="field">
+				<span>{ c.T("audit.action") }</span>
+				<input type="text" name="action" value={ d.Filter.Action } maxlength="100" dir="ltr"/>
+			</label>
+			<label class="field">
+				<span>{ c.T("audit.target") }</span>
+				<input type="text" name="target" value={ d.Filter.Target } maxlength="100" dir="ltr"/>
+			</label>
+			<div class="filter-actions">
+				<button class="btn" type="submit">{ c.T("filter.apply") }</button>
+				<a class="btn btn-ghost" href="/audit">{ c.T("filter.reset") }</a>
+			</div>
+		</form>
+		<section class="card table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("col.time") }</th>
+						<th>{ c.T("audit.actor") }</th>
+						<th>{ c.T("audit.action") }</th>
+						<th>{ c.T("audit.target") }</th>
+						<th>{ c.T("col.detail") }</th>
+						<th>{ c.T("audit.ip") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(d.Entries) == 0 {
+						@emptyRow(c, 6, "audit.none")
+					}
+					for _, e := range d.Entries {
+						<tr>
+							<td class="nowrap">{ c.TimeSec(e.TS) }</td>
+							<td class="mono">{ e.Actor }</td>
+							<td class="mono">{ e.Action }</td>
+							<td>{ e.Target }</td>
+							<td class="pre-line small">{ e.Detail }</td>
+							<td class="mono small" dir="ltr">{ e.IP }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			<nav class="pager">
+				if d.Prev >= 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL(auditURL(d.Filter, d.Prev)) }>{ c.T("pager.newer") }</a>
+				}
+				if d.Next >= 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL(auditURL(d.Filter, d.Next)) }>{ c.T("pager.older") }</a>
+				}
+			</nav>
+		</section>
+	}
+}
+
+templ configPage(c *Ctx, d configData) {
+	@layout(c, c.T("config.title")) {
+		@pageHead(c.T("config.title")) {
+			if c.Can("admin") {
+				<form method="post" action="/config/reload" class="inline" data-confirm={ c.T("confirm.reload") }>
+					@csrfField(c)
+					<button class="btn btn-primary" type="submit">{ c.T("config.reload") }</button>
+				</form>
+			}
+		}
+		<section class="card">
+			<h2>{ c.T("config.check") }</h2>
+			if len(d.CheckErr) == 0 {
+				<p class="alert alert-ok">{ c.Tf("config.valid", d.Mirrors, d.OnDemand) }</p>
+			} else {
+				<div class="alert alert-err" role="alert">
+					<strong>{ c.T("config.invalid") }</strong>
+					<ul class="mono small">
+						for _, e := range d.CheckErr {
+							<li>{ e }</li>
+						}
+					</ul>
+				</div>
+			}
+			<p class="small muted">{ c.Tf("config.dir", d.Dir) } · { c.T("config.readonly") }</p>
+		</section>
+		for _, f := range d.Files {
+			<section class="card">
+				<h2 class="mono">{ f.Name }</h2>
+				if f.Missing {
+					<p class="empty">{ c.T("config.missing") }</p>
+				} else if f.ErrText != "" && f.Text == "" {
+					<p class="alert alert-warn">{ f.ErrText }</p>
+				} else {
+					<pre class="code yaml" dir="ltr">{ f.Text }</pre>
+				}
+			</section>
+		}
+	}
+}

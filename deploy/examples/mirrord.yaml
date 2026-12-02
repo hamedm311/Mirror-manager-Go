@@ -1,0 +1,85 @@
+# /etc/mirrord/mirrord.yaml — global settings of mirrord (example for mirror.hostbaran.com).
+# Every key is optional except volumes; the values shown are the defaults unless noted.
+# Durations: 30s, 10m, 8h, 90d, 2y. Sizes: 0, 400M, 50G (binary units).
+
+state_dir: /var/lib/mirrord
+run_dir: /run/mirrord
+webroot: /mnt/mirror.hostbaran.com
+site_url: https://mirror.hostbaran.com          # no default
+rsync_url: rsync://mirror.hostbaran.com/        # no default
+rsync_bin: /usr/bin/rsync
+nginx_bin: /usr/sbin/nginx
+timezone: Asia/Tehran                            # display only; schedules are UTC
+panel_user: mirrord-panel
+fetch_user: mirrord-fetch
+
+# Migration: start with shadow: true (decisions are logged, nothing runs) while
+# cron still owns the syncs; the legacy_lock of each mirror keeps both apart.
+shadow: true                                     # default false
+
+limits:
+  max_global: 2
+  max_per_volume: 1
+  max_per_upstream: 1
+  misfire_window: 30m
+  max_attempts: 2
+  retry_backoff: [15m, 60m]
+  stop_grace: 30s
+
+retention:
+  run_logs: 90d
+  runs: 2y
+  health_checks: 90d
+  samples: 30d
+  backups: 14
+
+health:
+  interval: 1h
+
+# Filesystem identity: fill uuid from `blkid -s UUID -o value <device>` (or
+# `findmnt -no UUID /mnt2`). Empty = only the "is a real mountpoint" check.
+volumes:
+  - id: mnt
+    mount: /mnt
+    uuid: ""
+    min_free: 50G
+    warn_pct: 85
+    crit_pct: 92
+  - id: mnt2
+    mount: /mnt2
+    uuid: ""
+    min_free: 50G
+  - id: mnt3
+    mount: /mnt3
+    uuid: ""
+    min_free: 50G
+
+notify:
+  dedup_window: 6h
+  # telegram:
+  #   token_file: /etc/mirrord/secrets/telegram-token   # mode 0600
+  #   chat_ids: [123456789]
+  # smtp:
+  #   host: smtp.example.com
+  #   port: 587
+  #   username: mirror@example.com
+  #   password_file: /etc/mirrord/secrets/smtp-password
+  #   from: mirror@example.com
+  #   to: [ops@example.com]
+
+site:
+  data_file: /etc/mirrord/site.yaml
+  # sign_key: /etc/mirrord/secrets/minisign.key
+
+rsyncd:
+  enabled: true                                  # default false
+  file: /etc/rsyncd.d/mirrord.conf
+  pid_file: /var/run/rsyncd.pid
+
+nginx:
+  conf_dir: /etc/nginx/mirrord
+  log_dir: /var/log/nginx/mirrord
+  # unix:/path (default) or ip:port. A unix socket in /run/mirrord-fetcher
+  # cannot be taken over by another local user; a loopback TCP port can.
+  fetcher_addr: unix:/run/mirrord-fetcher/fetch.sock
+  proxy_read_timeout: 1h

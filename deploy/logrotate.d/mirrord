@@ -1,0 +1,38 @@
+# /etc/logrotate.d/mirrord — instant-mirror access logs (od_hitmiss format)
+# written by nginx to nginx.log_dir (/var/log/nginx/mirrord/<id>.log).
+#
+# Mode: rename + USR1 reopen (NOT copytruncate). The agent's stats ingest
+# (internal/ondemand/ingest.go) keeps an (inode, offset) cursor: when the
+# inode changes it first finishes the old file found as <id>.log.1 and then
+# reads the new file from 0. That requires:
+#   - rename rotation (copytruncate would lose lines written between the copy
+#     and the truncate, and the ingest could only restart at 0);
+#   - delaycompress, so <id>.log.1 stays uncompressed until the next run;
+#   - nodateext, so the old file is <id>.log.1 (RHEL's logrotate.conf turns
+#     dateext on globally).
+# Rotate at most daily so the ingest (every few minutes) sees each .1 file.
+#
+# Not rotated here, on purpose:
+#   - <state_dir>/ondemand/events.log: the fetcher rotates it itself by size
+#     (events.log.1 .. .3, 64 MiB) and keeps its file open; logrotate must
+#     not touch it;
+#   - run logs (<state_dir>/logs/runs/YYYY/MM/DD/run-<id>.log): one file per
+#     run, pruned by the agent (retention.run_logs);
+#   - agent/panel/fetcher logs: journald;
+#   - the site/panel vhost logs in /var/log/nginx/*.log: the distro's
+#     /etc/logrotate.d/nginx already covers them.
+
+/var/log/nginx/mirrord/*.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    nodateext
+    compress
+    delaycompress
+    create 0640 nginx root
+    sharedscripts
+    postrotate
+        /bin/kill -USR1 `cat /run/nginx.pid 2>/dev/null` 2>/dev/null || true
+    endscript
+}

@@ -1,0 +1,21 @@
+receiving incremental file list
+dists/bookworm/InRelease
+pool/main/a/apt/apt_2.6.1_amd64.deb
+deleting pool/main/a/apt/apt_2.6.0_amd64.deb
+
+Number of files: 1234567 (reg: 1200000, dir: 34567)
+Number of created files: 12 (reg: 12)
+Number of deleted files: 3 (reg: 3)
+Number of regular files transferred: 45
+Total file size: 4823456789012 bytes
+Total transferred file size: 1234567890 bytes
+Literal data: 1200000000 bytes
+Matched data: 34567890 bytes
+File list size: 65536
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 1234
+Total bytes received: 1234567
+
+sent 1234 bytes  received 1234567 bytes  2460.00 bytes/sec
+total size is 4823456789012  speedup is 3912.20

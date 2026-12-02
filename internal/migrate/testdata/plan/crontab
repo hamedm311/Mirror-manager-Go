@@ -1,0 +1,9 @@
+# root crontab (test)
+MAILTO=root
+0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 rsync://ftp.tr.debian.org/debian/ /mnt2/debian/ && date -u > /mnt2/debian/project/trace/mirror.hostbaran.com
+0 5,17 * * * /usr/bin/flock -n /var/run/kali_rsync.lock -c "/usr/bin/rsync -v --perms --recursive --times --links --hard-links --stats --partial --delete-after --delay-updates mirror.netcologne.de::kali /mnt2/kali/"
+0   0,12 * * * /usr/bin/flock -n /var/run/alma_rsync.lock -c "/usr/bin/rsync -rlptvSH --exclude='.~tmp~' --delete-delay --delay-updates rsync://mirror.grid.uchicago.edu/alma/ /mnt/almalinux/"
+30  0,12 * * * /usr/bin/flock -n /var/run/epel_rsync.lock -c "/usr/bin/rsync -rlptvSH --exclude='.~tmp~' --delete-delay --delay-updates rsync://ftp.fau.de/epel /mnt/epel/"
+0 */6 * * * /root/archive.sh
+#0 */12 * * * /usr/bin/rsync -avH --numeric-ids --stats --partial --delete-after --delay-updates --timeout=600 archive.raspbian.org::archive /mnt2/raspbian/
+0 3 * * * /usr/bin/rsync -a rsync://unknown.example.org/x/ /mnt/unknown/

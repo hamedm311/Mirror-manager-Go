@@ -1,0 +1,103 @@
+# mirrord-fetcher.service — instant-mirror ("میرور لحظه‌ای") miss handler.
+# nginx proxies misses to unix:/run/mirrord-fetcher/fetch.sock
+# (nginx.fetcher_addr of mirrord.yaml); the agent purges/reloads through the
+# admin socket unix:/run/mirrord-fetcher/admin.sock (0600) with the bearer
+# secret in /etc/mirrord/fetcher-admin.secret (0600, owned by mirrord-fetch),
+# after checking with SO_PEERCRED that the socket is served by mirrord-fetch.
+# /run/mirrord-fetcher (tmpfiles.d: 2750 mirrord-fetch:nginx) is writable
+# only by this user, so nobody else can take the fetcher's place while it
+# restarts (unlike a loopback TCP port). Unprivileged; no DB access. It downloads from the internet,
+# so it gets network access but nothing else it does not need.
+
+[Unit]
+Description=mirrord fetcher (instant-mirror miss handler)
+Documentation=file:///usr/local/share/mirrord/ARCHITECTURE.md
+Wants=network-online.target
+After=network-online.target local-fs.target remote-fs.target
+
+[Service]
+Type=simple
+User=mirrord-fetch
+Group=mirrord-fetch
+# mirrord: read access to /etc/mirrord/{mirrord,mirrors,ondemand}.yaml.
+SupplementaryGroups=mirrord
+# Listen address = nginx.fetcher_addr of mirrord.yaml (default
+# unix:/run/mirrord-fetcher/fetch.sock); the admin address and secret are
+# flags, not YAML (ARCHITECTURE.md §1).
+ExecStart=/usr/local/bin/mirrord fetcher -config-dir /etc/mirrord -admin-addr unix:/run/mirrord-fetcher/admin.sock -admin-secret-file /etc/mirrord/fetcher-admin.secret
+# SIGHUP re-reads ondemand.yaml (the agent normally does it through
+# POST /admin/reload after `mirrord ctl reload`).
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=2s
+TimeoutStopSec=30s
+SyslogIdentifier=mirrord-fetcher
+# 0022 is required: the fetcher creates cache directories with MkdirAll(0755)
+# and nginx (another user) must traverse them to serve the files. Files are
+# chmod 0644 explicitly; events.log is 0640.
+UMask=0022
+# Many concurrent client connections + origin connections + open temp files.
+LimitNOFILE=65536
+
+# ---- privileges ---------------------------------------------------------------
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+
+# ---- filesystem ---------------------------------------------------------------
+# The fetcher writes only <state_dir>/ondemand (events.log) and the
+# instant-mirror roots (e.g. /mnt/repo.example.com), which it must own.
+# ProtectSystem=full (not strict) + ReadOnlyPaths=/var on purpose: "strict"
+# would need ReadWritePaths= for each root, and systemd turns those into bind
+# mounts. A bind mount at a root below a volume makes the fetcher's volume
+# check (root on a mounted volume with the right UUID, internal/volume) see
+# the root as its own mountpoint and answer 503 forever; a self bind mount
+# of a volume that was not mounted at start would hide that it is missing.
+# With "full" the volumes are left alone; /usr, /boot, /etc and /var are
+# read-only and DAC (unprivileged user, no capabilities) does the rest.
+# Keep instant-mirror roots outside /var.
+ProtectSystem=full
+ReadOnlyPaths=/var
+ReadWritePaths=/var/lib/mirrord/ondemand
+ProtectHome=yes
+PrivateTmp=yes
+# No PrivateDevices: the volume check reads /dev/disk/by-uuid and stats the
+# block device it points to (major:minor vs mountinfo). Opening any device
+# node except the pseudo devices is still refused:
+DevicePolicy=closed
+PrivateIPC=yes
+RemoveIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# /proc/self/mountinfo is still visible (pid subset).
+ProtectProc=invisible
+ProcSubset=pid
+
+# ---- network ------------------------------------------------------------------
+# AF_UNIX: the listeners (/run/mirrord-fetcher/*.sock) and journald;
+# AF_INET/AF_INET6: the origin connections (the pure-Go resolver uses
+# UDP/TCP, no NSS). The SSRF guard of the fetcher itself
+# (private/loopback/link-local/CGNAT origins refused unless
+# allow_private_origin) stays the real control; no IPAddressDeny here because
+# origins are arbitrary public hosts.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# ---- kernel interfaces --------------------------------------------------------
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+# @system-service includes the xattr calls (user.mirrord.* validators) and
+# fsync/rename used for atomic stores.
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

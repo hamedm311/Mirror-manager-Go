@@ -1,0 +1,174 @@
+{{define "head"}}<!doctype html>
+<html lang="{{.Lang}}" dir="{{.Dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Desc}}">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{.Canonical}}">
+{{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
+{{end}}<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v={{.AssetVer}}">
+<script src="/assets/site.js?v={{.AssetVer}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{{t "skip"}}</a>
+<header class="top">
+ <div class="wrap bar">
+  <a class="brand" href="{{.Root}}">{{t "brand"}}</a>
+  <nav aria-label="{{t "nav.mirrors"}}">
+   <a href="{{.Root}}#mirrors">{{t "nav.mirrors"}}</a>
+   <a href="{{.Root}}status/">{{t "nav.status"}}</a>
+   <a href="{{.AltURL}}" hreflang="{{.AltLang}}" lang="{{.AltLang}}" title="{{t "langSwitchTip"}}">{{t "langSwitch"}}</a>
+  </nav>
+ </div>
+</header>
+<main id="main">
+{{end}}
+
+{{define "foot"}}
+</main>
+<footer class="foot">
+ <div class="wrap">
+  <p>{{t "footer.tagline"}}</p>
+  <p>{{if .Site.MainSite}}<a href="{{.Site.MainSite}}" rel="noopener">{{t "footer.home"}}</a>{{end}}
+  {{if .Site.SupportEmail}} · <a href="mailto:{{.Site.SupportEmail}}">{{t "footer.email"}}</a>{{end}}
+  · <a href="/status.json">status.json</a> · <a href="/mirrors.json">mirrors.json</a></p>
+  <p class="muted">{{tf "footer.copy" "y" .Year}}</p>
+ </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" hidden data-ok="{{t "toast.copied"}}" data-fail="{{t "toast.fail"}}"></div>
+</body>
+</html>
+{{end}}
+
+{{define "badge"}}<span class="badge h-{{.Health}}" title="{{.HealthLabel}}">{{.HealthLabel}}</span>{{end}}
+
+{{define "strip"}}<ol class="strip" aria-label="{{t "status.strip"}}">{{range .Days}}<li class="h-{{.State}}" title="{{.Label}}"><span class="vh">{{.Label}}</span></li>{{end}}</ol>{{end}}
+
+{{define "index"}}{{template "head" .}}
+<section class="hero">
+ <div class="wrap">
+  <p class="pill">{{t "hero.badge"}}</p>
+  <h1>{{t "hero.title1"}} <span>{{t "hero.title2"}}</span></h1>
+  <p class="lead">{{t "hero.sub"}}</p>
+  <ul class="stats">
+   <li><b>{{digits .MirrorCount}}</b><span>{{t "stats.mirrors"}}</span></li>
+   <li><b>{{.TotalSize}}</b><span>{{t "stats.volume"}}</span></li>
+   {{range .Stats}}<li><b>{{.Value}}</b><span>{{.Label}}</span></li>{{end}}
+   <li><b>{{.LatestSync}}</b><span>{{t "stats.lastSync"}}</span></li>
+  </ul>
+ </div>
+</section>
+<section id="mirrors" class="wrap">
+ <h2>{{t "mirrors.title"}}</h2>
+ <p class="muted">{{t "mirrors.sub"}}</p>
+ <div class="tools" data-js hidden>
+  <label class="vh" for="q">{{t "search.label"}}</label>
+  <input id="q" type="search" placeholder="{{t "search.ph"}}" autocomplete="off" data-search>
+  <div class="chips" role="group" aria-label="{{t "filters.all"}}">
+   <button type="button" class="chip on" data-cat="">{{t "filters.all"}}</button>
+   {{range .Categories}}<button type="button" class="chip" data-cat="{{.ID}}">{{.Name}}</button>{{end}}
+  </div>
+ </div>
+ <ul class="cards" data-list>
+ {{range .Mirrors}}
+  <li class="card" data-name="{{.SearchText}}" data-cats="{{.CatList}}" id="m-{{.ID}}"{{if .Brand}} style="--b1:{{index .Brand 0}};--b2:{{index .Brand 1}}"{{end}}>
+   <div class="card-h">
+    {{if .Logo}}<img src="/{{.Logo}}" alt="" width="40" height="40" loading="lazy">{{end}}
+    <h3><a href="{{$.Root}}about/{{.ID}}/">{{.Name}}</a></h3>
+    {{template "badge" .}}
+   </div>
+   <p>{{.Desc}}</p>
+   {{if .Official}}<p class="official" title="{{t "mirrors.verified"}}">✓ {{.Official}}</p>{{end}}
+   <dl class="meta">
+    <div><dt>{{t "mirrors.syncTip"}}</dt><dd>{{.LastSync}}</dd></div>
+    <div><dt>{{t "mirrors.sizeTip"}}</dt><dd>{{.Size}}</dd></div>
+   </dl>
+   <p class="links">
+    <a class="btn" href="{{.HTTPS}}">{{t "mirrors.open"}}</a>
+    <a class="btn ghost" href="{{$.Root}}about/{{.ID}}/">{{t "mirrors.guide"}}</a>
+    <button type="button" class="btn ghost" data-copy="{{.HTTPS}}" hidden>{{tf "mirrors.copyHttps" "name" .Name}}</button>
+    {{if .Rsync}}<button type="button" class="btn ghost" data-copy="{{.Rsync}}" hidden>{{tf "mirrors.copyRsync" "name" .Name}}</button>{{end}}
+   </p>
+  </li>
+ {{end}}
+ </ul>
+ <div class="empty" data-empty hidden><b>{{t "mirrors.emptyT"}}</b><p>{{t "mirrors.emptyD"}}</p></div>
+</section>
+{{template "foot" .}}{{end}}
+
+{{define "about"}}{{template "head" .}}{{with .Mirror}}
+<section class="wrap page">
+ <p><a href="{{$.Root}}">← {{t "about.back"}}</a></p>
+ <div class="title">
+  {{if .Logo}}<img src="/{{.Logo}}" alt="" width="56" height="56">{{end}}
+  <h1>{{.Name}}</h1>
+  {{template "badge" .}}
+ </div>
+ <p class="lead">{{.Desc}}</p>
+ {{if .Official}}<p class="official">✓ {{t "mirrors.verified"}}: {{.Official}}</p>{{end}}
+ <h2>{{t "about.urls"}}</h2>
+ <dl class="kv">
+  <div><dt>{{t "about.https"}}</dt><dd><code>{{.HTTPS}}</code> <button type="button" class="btn ghost sm" data-copy="{{.HTTPS}}" hidden>{{t "guide.copy"}}</button> <a href="{{.HTTPS}}">{{t "about.files"}}</a></dd></div>
+  {{if .Rsync}}<div><dt>{{t "about.rsync"}}</dt><dd><code>{{.Rsync}}</code> <button type="button" class="btn ghost sm" data-copy="{{.Rsync}}" hidden>{{t "guide.copy"}}</button></dd></div>{{end}}
+  <div><dt>{{t "about.health"}}</dt><dd>{{template "badge" .}}</dd></div>
+  <div><dt>{{t "about.lastSync"}}</dt><dd>{{.LastSync}}</dd></div>
+  <div><dt>{{t "about.size"}}</dt><dd>{{.Size}}</dd></div>
+ </dl>
+ {{if .Managed}}<h2>{{t "status.strip"}}</h2>
+ <p class="muted">{{t "status.stripTip"}}</p>
+ {{template "strip" .}}{{end}}
+ {{if .SetupAuto}}
+ <h2 id="setup">{{t "setup.title"}}</h2>
+ <p class="muted">{{.SetupInfo}}</p>
+ <p>{{t "setup.commandLabel"}}</p>
+ <pre class="code"><code>{{.SetupCmd}}</code></pre>
+ <p class="links"><button type="button" class="btn ghost sm" data-copy="{{.SetupCmd}}" hidden>{{t "guide.copy"}}</button> <a href="/setup.sh">{{t "setup.view"}}</a></p>
+ <p>{{t "setup.dryCommandLabel"}}</p>
+ <pre class="code"><code>{{.SetupDry}}</code></pre>
+ <p>{{t "setup.restoreCommandLabel"}}</p>
+ <pre class="code"><code>sudo sh setup.sh --restore</code></pre>
+ <ul class="notes"><li>{{t "setup.rootNote"}}</li><li>{{t "setup.backupNote"}}</li><li>{{t "setup.verifyNote"}}</li></ul>
+ {{end}}
+ {{with .Guide}}
+ <h2 id="guide">{{.Heading}}</h2>
+ <p>{{md .Intro}}</p>
+ {{range .Blocks}}
+ <section class="block">
+  <h3>{{.Ver}}</h3>
+  {{if .Hint}}<p class="muted">{{md .Hint}}</p>{{end}}
+  <p class="file"><code>{{.File}}</code></p>
+  <pre class="code"><code>{{.Code}}</code></pre>
+  <p><button type="button" class="btn ghost sm" data-copy="{{.Code}}" hidden>{{t "guide.copy"}}</button></p>
+ </section>
+ {{end}}
+ {{if .Note}}<p class="note">{{md .Note}}</p>{{end}}
+ {{end}}
+ {{if not .SetupAuto}}{{if not .Guide}}<p class="muted">{{t "setup.noAuto"}}</p>{{end}}{{end}}
+</section>
+{{end}}{{template "foot" .}}{{end}}
+
+{{define "status"}}{{template "head" .}}
+<section class="wrap page">
+ <h1>{{t "status.title"}}</h1>
+ <p class="muted">{{t "status.sub"}} <a href="/status.json">{{t "status.json"}}</a></p>
+ <div class="tablewrap">
+ <table class="status">
+  <thead><tr><th scope="col">{{t "status.mirror"}}</th><th scope="col">{{t "status.health"}}</th><th scope="col">{{t "status.lastSync"}}</th><th scope="col">{{t "status.checked"}}</th><th scope="col">{{t "status.size"}}</th><th scope="col">{{t "status.strip"}}</th></tr></thead>
+  <tbody>
+  {{range .Mirrors}}<tr>
+   <th scope="row"><a href="{{$.Root}}about/{{.ID}}/">{{.Name}}</a></th>
+   <td>{{template "badge" .}}</td>
+   <td>{{.LastSync}}</td>
+   <td>{{.LastCheck}}</td>
+   <td>{{.Size}}</td>
+   <td>{{if .Managed}}{{template "strip" .}}{{end}}</td>
+  </tr>{{end}}
+  </tbody>
+ </table>
+ </div>
+ <p class="muted">{{.Generated}}</p>
+</section>
+{{template "foot" .}}{{end}}

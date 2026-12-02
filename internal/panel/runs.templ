@@ -1,0 +1,243 @@
+package panel
+
+templ runPage(c *Ctx, d runDetail) {
+	@layout(c, c.Tf("run.title", d.Run.ID)) {
+		@pageHead(c.Tf("run.title", d.Run.ID)) {
+			@stateBadge(c, d.Run.State)
+			<a class="btn btn-ghost btn-sm" href={ templ.URL("/mirrors/" + d.Run.MirrorID) }>{ d.Run.MirrorID }</a>
+		}
+		if c.Can("operator") && d.Live {
+			<section class="card actions">
+				@actionForm(c, "/mirrors/"+d.Run.MirrorID+"/stop", "mirror.stop", "btn-danger", c.Tf("confirm.stop", d.Run.MirrorID))
+			</section>
+		}
+		<div class="cols">
+			<section class="card">
+				<h2>{ c.T("run.summary") }</h2>
+				<dl class="kv">
+					<dt>{ c.T("runs.col_trigger") }</dt>
+					<dd>{ c.T("trigger." + d.Run.Trigger) } · { c.Tf("run.attempt", d.Run.Attempt) }</dd>
+					if d.Run.RequestedBy != "" {
+						<dt>{ c.T("run.requested_by") }</dt>
+						<dd class="mono">{ d.Run.RequestedBy }</dd>
+					}
+					<dt>{ c.T("run.upstream") }</dt>
+					<dd class="mono" dir="ltr">{ d.Run.Upstream }</dd>
+					<dt>{ c.T("runs.col_queued") }</dt>
+					<dd>{ c.TimeSec(d.Run.QueuedAt) }</dd>
+					<dt>{ c.T("run.started") }</dt>
+					<dd>{ c.TimeSec(d.Run.StartedAt) }</dd>
+					<dt>{ c.T("run.finished") }</dt>
+					<dd>{ c.TimeSec(d.Run.FinishedAt) }</dd>
+					<dt>{ c.T("runs.col_duration") }</dt>
+					<dd>{ c.Dur(d.Duration) }</dd>
+					if d.Run.PID > 0 {
+						<dt>{ c.T("run.pid") }</dt>
+						<dd class="mono">{ itoaI(d.Run.PID) }</dd>
+					}
+					if d.Run.StopRequested {
+						<dt>{ c.T("run.stop_requested") }</dt>
+						<dd>{ c.T("yes") }</dd>
+					}
+				</dl>
+			</section>
+			<section class="card">
+				<h2>{ c.T("run.stats") }</h2>
+				<dl class="kv">
+					<dt>{ c.T("runs.col_exit") }</dt>
+					<dd class="mono">{ pint(d.Run.ExitCode) }</dd>
+					<dt>{ c.T("runs.col_transferred") }</dt>
+					<dd>{ pbytes(d.Run.BytesTransferred) }</dd>
+					<dt>{ c.T("run.files_transferred") }</dt>
+					<dd>{ pint(d.Run.FilesTransferred) }</dd>
+					<dt>{ c.T("run.files_deleted") }</dt>
+					<dd>{ pint(d.Run.FilesDeleted) }</dd>
+					<dt>{ c.T("run.total_size") }</dt>
+					<dd>{ pbytes(d.Run.TotalSize) } · { c.Tf("mirror.files_n", pint(d.Run.TotalFiles)) }</dd>
+					if d.Run.Error != "" {
+						<dt>{ c.T("run.error") }</dt>
+						<dd class="err-text">{ d.Run.Error }</dd>
+					}
+				</dl>
+			</section>
+		</div>
+		<section class="card table-wrap">
+			<h2>{ c.T("run.events") }</h2>
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("col.time") }</th>
+						<th>{ c.T("run.level") }</th>
+						<th>{ c.T("col.detail") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(d.Events) == 0 {
+						@emptyRow(c, 3, "run.no_events")
+					}
+					for _, e := range d.Events {
+						<tr>
+							<td class="nowrap">{ c.TimeSec(e.TS) }</td>
+							<td><span class={ "badge lvl-" + e.Level }>{ c.T("level." + e.Level) }</span></td>
+							<td>{ e.Message }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+		<section class="card">
+			<div class="log-head">
+				<h2>{ c.T("run.log") }</h2>
+				if d.Live && d.LogErr == "" && d.Run.LogPath != "" {
+					<span class="badge s-running" id="log-live" data-live-label={ c.T("run.live") } data-ended-label={ c.T("run.ended") }>{ c.T("run.live") }</span>
+				}
+			</div>
+			if d.Run.LogPath == "" {
+				<p class="empty">{ c.T("run.no_log") }</p>
+			} else if d.LogErr != "" {
+				<p class="alert alert-warn">{ c.T("run.log_unavailable") }</p>
+			} else {
+				if d.LogStart > 0 {
+					<p class="small muted">{ c.T("run.log_tail") }</p>
+				}
+				<pre class="log" dir="ltr" id="log"
+					if d.Live {
+						data-sse={ "/runs/" + itoa(d.Run.ID) + "/log" }
+						data-offset={ itoa(d.LogOffset) }
+					}
+				>{ d.Log }</pre>
+			}
+		</section>
+	}
+}
+
+templ queuePage(c *Ctx, d queueData) {
+	@layout(c, c.T("queue.title")) {
+		@pageHead(c.T("queue.title")) {
+			<span class="muted small">{ c.T("dash.auto_refresh") }</span>
+		}
+		<div id="queue" data-poll="/partials/queue" data-interval="10">
+			@queueBody(c, d)
+		</div>
+	}
+}
+
+templ queueBody(c *Ctx, d queueData) {
+	if !d.AgentOK {
+		@agentDown(c)
+	}
+	<section class="card table-wrap">
+		<h2>{ c.T("queue.runs") }</h2>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>{ c.T("runs.col_id") }</th>
+					<th>{ c.T("mirrors.col_mirror") }</th>
+					<th>{ c.T("runs.col_state") }</th>
+					<th>{ c.T("runs.col_trigger") }</th>
+					<th>{ c.T("runs.col_queued") }</th>
+					<th>{ c.T("queue.not_before") }</th>
+					<th>{ c.T("run.started") }</th>
+					<th>{ c.T("run.upstream") }</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(d.Active) == 0 {
+					@emptyRow(c, 8, "queue.empty")
+				}
+				for _, r := range d.Active {
+					<tr>
+						<td><a class="mono" href={ templ.URL("/runs/" + itoa(r.ID)) }>#{ itoa(r.ID) }</a></td>
+						<td><a href={ templ.URL("/mirrors/" + r.MirrorID) }>{ r.MirrorID }</a></td>
+						<td>@stateBadge(c, r.State)</td>
+						<td>{ c.T("trigger." + r.Trigger) }</td>
+						<td class="nowrap">{ c.Time(r.QueuedAt) }</td>
+						<td class="nowrap">{ c.Time(r.NotBefore) }</td>
+						<td class="nowrap">{ c.Time(r.StartedAt) }</td>
+						<td class="mono small" dir="ltr">{ r.Upstream }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</section>
+	<section class="card table-wrap">
+		<h2>{ c.T("queue.locks") }</h2>
+		<table class="table">
+			<thead>
+				<tr>
+					<th>{ c.T("queue.run_key") }</th>
+					<th>{ c.T("mirrors.col_volume") }</th>
+					<th>{ c.T("queue.upstream_host") }</th>
+				</tr>
+			</thead>
+			<tbody>
+				if len(d.Agent.Locks) == 0 {
+					@emptyRow(c, 3, "queue.no_locks")
+				}
+				for _, l := range d.Agent.Locks {
+					<tr>
+						<td class="mono">{ l.RunKey }</td>
+						<td>{ l.Volume }</td>
+						<td class="mono" dir="ltr">{ l.Upstream }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</section>
+	if d.AgentOK {
+		<section class="card">
+			<h2>{ c.T("queue.agent") }</h2>
+			<dl class="kv">
+				<dt>{ c.T("queue.agent_version") }</dt>
+				<dd class="mono">{ d.Agent.Version }</dd>
+				<dt>{ c.T("queue.agent_started") }</dt>
+				<dd>{ c.Time(d.Agent.StartedAt) }</dd>
+				<dt>{ c.T("queue.config_loaded") }</dt>
+				<dd>{ c.Time(d.Agent.ConfigLoadedAt) }</dd>
+				<dt>{ c.T("queue.channels") }</dt>
+				<dd>
+					for _, ch := range d.Agent.NotifyChannels {
+						<span class="chip">{ ch }</span>
+					}
+					if len(d.Agent.NotifyChannels) == 0 {
+						—
+					}
+				</dd>
+			</dl>
+		</section>
+	}
+}
+
+templ volumesPage(c *Ctx, vs []volumeView) {
+	@layout(c, c.T("volumes.title")) {
+		@pageHead(c.T("volumes.title"))
+		if len(vs) == 0 {
+			<p class="empty card">{ c.T("volumes.none") }</p>
+		}
+		<div class="grid grid-wide">
+			for _, v := range vs {
+				<section class="card">
+					@volumeUsage(c, v)
+					<dl class="kv small">
+						<dt>{ c.T("volumes.uuid") }</dt>
+						<dd class="mono" dir="ltr">
+							if v.UUID != "" {
+								{ v.UUID }
+							} else {
+								—
+							}
+						</dd>
+						<dt>{ c.T("volumes.thresholds") }</dt>
+						<dd>{ c.Tf("volumes.thresholds_v", v.Warn, v.Crit, bytesText(v.MinFree)) }</dd>
+						<dt>{ c.T("volumes.mirrors") }</dt>
+						<dd>{ itoaI(v.Mirrors) }</dd>
+						<dt>{ c.T("volumes.checked") }</dt>
+						<dd>{ c.Age(v.CheckedAt) }</dd>
+					</dl>
+					<h3 class="small">{ c.T("volumes.trend") }</h3>
+					@v.Spark
+				</section>
+			}
+		</div>
+	}
+}

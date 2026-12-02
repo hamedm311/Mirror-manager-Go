@@ -1,0 +1,14 @@
+Fonts bundled with the mirrord admin panel
+==========================================
+
+Vazirmatn-var.woff2  Vazirmatn variable font, Copyright (c) Saber Rastikerdar
+                     (https://github.com/rastikerdar/vazirmatn).
+Inter-var.woff2      Inter variable font, Copyright (c) The Inter Project Authors
+                     (https://github.com/rsms/inter).
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). They are copied unmodified from the old
+mirror-manager repository (app/mirrormgr/webapp/static/fonts).
+
+IRANSans, which the old panel also used, is a commercial font and is not
+redistributed here.

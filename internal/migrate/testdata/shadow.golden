@@ -1,0 +1,23 @@
+mirrord migrate shadow-report: 2026-11-01 00:00Z .. 2026-11-03 00:00Z (UTC), tolerance 1h0m0s
+shadow decisions: 7, old runs: 9
+
+MIRROR                 STATUS    WOULD    RAN MATCHED MISSED EXTRA
+debian                 OK            4      4       4      0     0
+kali                   OK            0      0       0      0     0
+almalinux              OK            0      0       0      0     0
+epel                   DIFF          1      1       0      1     1
+ubuntu                 DIFF          2      3       2      1     0
+raspbian               OK            0      0       0      0     0
+fresh                  off           0      0       0      0     0
+
+epel:
+  missed  2026-11-01 12:30Z  old system ran it (old DB job 1), mirrord would not have
+  extra   2026-11-01 13:45Z  mirrord would have run it, the old system did not
+
+ubuntu:
+  missed  2026-11-01 18:00Z  old system ran it (cron log), mirrord would not have
+
+old runs of targets no mirror in mirrors.yaml syncs:
+  2026-11-01 03:00Z  cron log: /usr/bin/rsync -a h::x /mnt/unknown/
+
+3 problem(s)

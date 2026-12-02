@@ -1,0 +1,122 @@
+# mirrord-agent.service — scheduler, sync runner, health, notifications, site
+# build, nginx/rsyncd file generation. The ONLY process that writes the DB.
+#
+# Runs as root on purpose (ARCHITECTURE.md §1): it runs rsync and the
+# allow-listed sync scripts (/root/*.sh, /etc/mirrord/scripts) against the
+# volumes, writes the webroot, /etc/nginx/mirrord and /etc/rsyncd.d, runs
+# `nginx -t` / `nginx -s reload` and HUPs rsyncd. The hardening below removes
+# what none of that needs, without breaking it; every choice is explained.
+# Do not add more without testing a real sync, a site build, an instant-mirror
+# reload (nginx -t + reload) and a volume preflight on the target host.
+
+[Unit]
+Description=mirrord agent (mirror scheduler and sync runner)
+Documentation=file:///usr/local/share/mirrord/ARCHITECTURE.md
+# rsync and health checks need the network; volumes must be mounted before
+# the first preflight (the preflight still refuses unmounted volumes).
+Wants=network-online.target
+After=network-online.target local-fs.target remote-fs.target nginx.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/mirrord agent -config-dir /etc/mirrord
+# SIGHUP = re-read the YAML (same as `mirrord ctl reload`); an invalid config
+# is rejected and the previous one stays active.
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5s
+# Shutdown: the agent interrupts running syncs itself (SIGTERM to each sync's
+# process group, SIGKILL after limits.stop_grace = 30 s) and records them as
+# interrupted. KillMode=mixed sends SIGTERM only to the agent so it can do
+# that; whatever is left gets SIGKILL when TimeoutStopSec expires.
+KillMode=mixed
+TimeoutStopSec=90s
+# Logs are JSON on stderr -> journald (journalctl -u mirrord-agent).
+# Run logs live in /var/lib/mirrord/logs and are pruned by the agent.
+SyslogIdentifier=mirrord-agent
+# Webroot files are written 0644 explicitly; rsync -p keeps upstream modes;
+# DB and run logs are 0640 explicitly. 0022 keeps new directories traversable
+# by nginx (mirror trees must stay world-readable).
+UMask=0022
+LimitNOFILE=65536
+# Syncs are bulk I/O: never starve nginx (or the panel) of disk/CPU.
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+# ---- privileges -------------------------------------------------------------
+# root, but with a bounded capability set:
+#   CAP_CHOWN            chgrp agent.sock to the panel's group; `nginx -t`
+#                        creates/chowns its temp dirs to the worker user
+#   CAP_DAC_OVERRIDE     read the fetcher-owned 0600 fetcher-admin.secret and
+#   CAP_DAC_READ_SEARCH  events.log; write mirror trees not owned by root
+#   CAP_FOWNER           rsync -t/-p on files owned by other users
+#   CAP_FSETID           keep the setgid bit of state_dir subdirectories
+#                        (root is not in their group mirrord-panel); rsync
+#                        strips setuid/setgid of upstream files itself
+#                        (--chmod=ug-s in every profile, ADR 0001 D6)
+#   CAP_KILL             stop a sync's process group, HUP rsyncd, signal the
+#                        nginx master (`nginx -s reload`)
+#   CAP_NET_BIND_SERVICE `nginx -t` binds the listen ports to test them
+#                        (verified: it fails with EACCES without it)
+# Not granted: SYS_ADMIN (no mounting), SETUID/SETGID (nothing switches
+# users), SYS_PTRACE, NET_ADMIN, NET_RAW, SYS_MODULE, ...
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+
+# ---- filesystem ---------------------------------------------------------------
+# ProtectSystem=full (not strict): /usr, /boot, /efi and /etc are read-only;
+# /var, /run and the volumes stay writable. "strict" would need
+# ReadWritePaths= for every volume and mirror path, and systemd implements
+# those as bind mounts: a volume that is NOT mounted when the service starts
+# would get a self bind mount of the root-fs directory, which the volume
+# preflight (internal/volume: "is a real mountpoint", mountinfo) would then
+# accept — syncs could fill the root filesystem. Bind mounts below a volume
+# (e.g. the webroot) would also make the preflight's "same filesystem" check
+# fail. So the volumes are deliberately not listed anywhere here.
+ProtectSystem=full
+# The parts of /etc the agent writes (generated files only; each managed file
+# carries "# managed by mirrord" and is the only kind it rewrites):
+ReadWritePaths=/etc/nginx/mirrord
+ReadWritePaths=-/etc/rsyncd.d
+# /home is never needed. /root holds the two Ubuntu two-stage scripts
+# (/root/archive.sh, /root/releases.sh, run as black boxes); they may keep
+# state next to themselves, so /root stays writable. Remove the next line
+# once you have verified they write nothing under /root.
+ProtectHome=read-only
+ReadWritePaths=-/root
+PrivateTmp=yes
+# No PrivateDevices: the volume identity check resolves /dev/disk/by-uuid to
+# the block device and compares major:minor with /proc/self/mountinfo.
+# No ProtectProc/ProcSubset: rsyncd is identified via /proc/<pid>/cmdline
+# before it is HUPed; sync recovery checks /proc/<pid>.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+
+# ---- kernel interfaces ------------------------------------------------------
+# AF_UNIX: agent.sock, journald; AF_INET/6: rsync, health probes, Telegram,
+# SMTP, fetcher admin API; AF_NETLINK: glibc getaddrinfo(AI_ADDRCONFIG) in
+# rsync and nginx.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# @system-service covers rsync, nginx -t/-s reload, chown, xattrs and kill.
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+# Not set on purpose:
+#  RestrictSUIDSGID  state_dir is setgid by design (its subdirectories are
+#                    created setgid mirrord-panel); upstream setuid/setgid
+#                    bits are stripped by rsync (--chmod=ug-s) and the
+#                    volumes should be mounted nosuid,nodev (RUNBOOK);
+#  MemoryDenyWriteExecute  the sync scripts are black boxes (they may run an
+#                    interpreter with a JIT); nginx -t may compile pcre_jit;
+#  PrivateNetwork / IPAddressDeny  the agent talks to upstreams.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,251 @@
+package panel
+
+templ instantListPage(c *Ctx, rows []instantRow) {
+	@layout(c, c.T("instant.title")) {
+		@pageHead(c.T("instant.title"))
+		<div class="card table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("instant.col_mirror") }</th>
+						<th>{ c.T("instant.col_mode") }</th>
+						<th class="num">{ c.T("instant.hits") }</th>
+						<th class="num">{ c.T("instant.misses") }</th>
+						<th class="num">{ c.T("instant.hit_pct") }</th>
+						<th class="num">{ c.T("instant.cache_size") }</th>
+						<th>{ c.T("mirrors.col_status") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(rows) == 0 {
+						@emptyRow(c, 7, "instant.none")
+					}
+					for _, x := range rows {
+						<tr>
+							<td>
+								<a href={ templ.URL("/instant/" + x.OD.ID) }><strong>{ x.OD.ID }</strong></a>
+								<div class="mono muted small" dir="ltr">{ x.OD.Domain }</div>
+							</td>
+							<td>@instantMode(c, x)</td>
+							<td class="num">{ itoa(x.Hits) }</td>
+							<td class="num">{ itoa(x.Misses) }</td>
+							<td class="num">
+								if x.HasHitPercent {
+									{ pctText(x.HitPct) }
+								} else {
+									—
+								}
+							</td>
+							<td class="num">
+								if x.HasCache {
+									{ bytesText(x.Cache.Bytes) }
+								} else {
+									—
+								}
+							</td>
+							<td>
+								if !x.OD.Enabled {
+									<span class="badge">{ c.T("mirrors.disabled") }</span>
+								}
+								if x.FetchFail > 0 {
+									<span class="badge sev-warn">{ c.Tf("instant.fetch_fail_n", x.FetchFail) }</span>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+			<p class="small muted">{ c.T("instant.window_24h") }</p>
+		</div>
+	}
+}
+
+templ instantMode(c *Ctx, x instantRow) {
+	if x.OD.TTL.Duration > 0 {
+		<span>{ c.Tf("instant.mode_ttl", x.OD.TTL.String()) }</span>
+	} else {
+		<span>{ c.T("instant.mode_classic") }</span>
+	}
+}
+
+templ instantPage(c *Ctx, d instantDetail) {
+	@layout(c, d.Row.OD.ID) {
+		@pageHead(d.Row.OD.ID) {
+			<a class="btn btn-ghost btn-sm" href={ templ.URL("/instant/" + d.Row.OD.ID + "/browse") }>{ c.T("instant.browse") }</a>
+		}
+		<div class="stats">
+			<div class="stat"><span class="stat-n">{ itoa(d.Day.Hits) }</span><span class="stat-l">{ c.T("instant.hits") }</span></div>
+			<div class="stat"><span class="stat-n">{ itoa(d.Day.Misses) }</span><span class="stat-l">{ c.T("instant.misses") }</span></div>
+			<div class="stat">
+				<span class="stat-n">
+					if d.Row.HasHitPercent {
+						{ pctText(d.Row.HitPct) }
+					} else {
+						—
+					}
+				</span>
+				<span class="stat-l">{ c.T("instant.hit_pct") }</span>
+			</div>
+			<div class="stat"><span class="stat-n">{ bytesText(d.Day.BytesServed) }</span><span class="stat-l">{ c.T("instant.served") }</span></div>
+			<div class="stat"><span class="stat-n">{ itoa(d.Day.FetchFail) }</span><span class="stat-l">{ c.T("instant.fetch_fail") }</span></div>
+			<div class="stat"><span class="stat-n">{ itoa(d.Day.StaleServed) }</span><span class="stat-l">{ c.T("instant.stale_served") }</span></div>
+		</div>
+		<section class="card">
+			<h2>{ c.T("instant.hourly") }</h2>
+			@hourlyChart(d.Chart, c.T("instant.hourly"))
+			<p class="legend small">
+				<span class="key key-hit"></span>{ c.T("instant.hits") }
+				<span class="key key-miss"></span>{ c.T("instant.misses") }
+			</p>
+		</section>
+		<div class="cols">
+			<section class="card">
+				<h2>{ c.T("instant.config") }</h2>
+				<dl class="kv">
+					<dt>{ c.T("instant.domain") }</dt>
+					<dd class="mono" dir="ltr">{ d.Row.OD.Domain }</dd>
+					<dt>{ c.T("instant.origin") }</dt>
+					<dd class="mono" dir="ltr">{ d.Row.OD.Origin }</dd>
+					<dt>{ c.T("instant.root") }</dt>
+					<dd class="mono" dir="ltr">{ d.Row.OD.Root }</dd>
+					<dt>{ c.T("instant.col_mode") }</dt>
+					<dd>@instantMode(c, d.Row)</dd>
+					<dt>{ c.T("instant.limits") }</dt>
+					<dd>{ c.Tf("instant.limits_v", d.Row.OD.MaxConcurrent, d.Row.OD.MaxFileMB, d.Row.OD.MaxCacheMB) }</dd>
+				</dl>
+			</section>
+			<section class="card">
+				<h2>{ c.T("instant.cache") }</h2>
+				if d.Row.HasCache {
+					<dl class="kv">
+						<dt>{ c.T("instant.cache_size") }</dt>
+						<dd>{ bytesText(d.Row.Cache.Bytes) } · { c.Tf("mirror.files_n", itoa(d.Row.Cache.Files)) }</dd>
+						<dt>{ c.T("instant.oldest") }</dt>
+						<dd>{ c.Time(d.Row.Cache.OldestMtime) }</dd>
+						<dt>{ c.T("instant.newest") }</dt>
+						<dd>{ c.Time(d.Row.Cache.NewestMtime) }</dd>
+						<dt>{ c.T("instant.scanned") }</dt>
+						<dd>{ c.Age(d.Row.Cache.ScannedAt) }</dd>
+					</dl>
+				} else {
+					<p class="empty">{ c.T("instant.not_scanned") }</p>
+				}
+			</section>
+		</div>
+		if c.Can("operator") {
+			<section class="card danger-zone">
+				<h2>{ c.T("instant.purge") }</h2>
+				<form method="post" action={ templ.URL("/instant/" + d.Row.OD.ID + "/purge") } class="form form-row"
+					data-confirm={ c.T("confirm.purge_path") }>
+					@csrfField(c)
+					<label class="field grow">
+						<span>{ c.T("instant.purge_path") }</span>
+						<input type="text" name="path" required maxlength="1024" dir="ltr" placeholder={ c.T("instant.purge_placeholder") }/>
+					</label>
+					<button class="btn btn-danger" type="submit">{ c.T("instant.purge_path_btn") }</button>
+				</form>
+				<form method="post" action={ templ.URL("/instant/" + d.Row.OD.ID + "/purge") } class="form form-row"
+					data-confirm={ c.T("confirm.purge_all") } data-confirm-typed={ d.Row.OD.ID }>
+					@csrfField(c)
+					<input type="hidden" name="all" value="1"/>
+					<label class="field grow">
+						<span>{ c.Tf("instant.purge_all_confirm", d.Row.OD.ID) }</span>
+						<input type="text" name="confirm" required maxlength="64" dir="ltr" autocomplete="off"/>
+					</label>
+					<button class="btn btn-danger" type="submit">{ c.T("instant.purge_all_btn") }</button>
+				</form>
+			</section>
+		}
+	}
+}
+
+templ instantBrowsePage(c *Ctx, d browseData) {
+	@layout(c, c.T("instant.browse")) {
+		@pageHead(c.T("instant.browse") + " · " + d.OD.ID) {
+			<a class="btn btn-ghost btn-sm" href={ templ.URL("/instant/" + d.OD.ID) }>{ c.T("instant.back") }</a>
+		}
+		<nav class="crumbs card" aria-label={ c.T("instant.path") } dir="ltr">
+			<a href={ templ.URL("/instant/" + d.OD.ID + "/browse") }>/</a>
+			for _, cr := range d.Crumbs {
+				<span class="sep">/</span>
+				<a href={ templ.URL("/instant/" + d.OD.ID + "/browse?path=" + urlQueryEscape(cr.Rel)) }>{ cr.Name }</a>
+			}
+		</nav>
+		if d.ErrKey != "" {
+			<div class="alert alert-warn" role="alert">{ c.T(d.ErrKey) }</div>
+		} else if d.File != nil {
+			<section class="card">
+				<dl class="kv">
+					<dt>{ c.T("instant.file") }</dt>
+					<dd class="mono" dir="ltr">{ d.File.Rel }</dd>
+					<dt>{ c.T("instant.size") }</dt>
+					<dd>{ bytesText(d.File.Size) }</dd>
+					<dt>{ c.T("instant.mtime") }</dt>
+					<dd>{ c.Time(d.File.ModTime) }</dd>
+				</dl>
+				if c.Can("operator") {
+					@purgeButton(c, d.OD.ID, d.File.Rel)
+				}
+			</section>
+		} else {
+			<section class="card table-wrap">
+				<table class="table">
+					<thead>
+						<tr>
+							<th>{ c.T("instant.name") }</th>
+							<th class="num">{ c.T("instant.size") }</th>
+							<th>{ c.T("instant.mtime") }</th>
+							if c.Can("operator") {
+								<th><span class="sr-only">{ c.T("instant.purge") }</span></th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						if len(d.Entries) == 0 {
+							@emptyRow(c, 4, "instant.empty_dir")
+						}
+						for _, e := range d.Entries {
+							<tr>
+								<td class="mono" dir="ltr">
+									if e.Dir && e.Rel != "" {
+										<a href={ templ.URL("/instant/" + d.OD.ID + "/browse?path=" + urlQueryEscape(e.Rel)) }>{ e.Name }/</a>
+									} else if e.Symlink {
+										{ e.Name } <span class="badge">{ c.T("instant.symlink") }</span>
+									} else {
+										{ e.Name }
+									}
+								</td>
+								<td class="num">
+									if e.Dir {
+										—
+									} else {
+										{ bytesText(e.Size) }
+									}
+								</td>
+								<td class="nowrap">{ c.Time(e.ModTime) }</td>
+								if c.Can("operator") {
+									<td>
+										if e.Rel != "" {
+											@purgeButton(c, d.OD.ID, e.Rel)
+										}
+									</td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+				if d.Truncated {
+					<p class="alert alert-info">{ c.Tf("instant.truncated", browseMaxEntries) }</p>
+				}
+			</section>
+		}
+	}
+}
+
+templ purgeButton(c *Ctx, id, rel string) {
+	<form method="post" action={ templ.URL("/instant/" + id + "/purge") } class="inline" data-confirm={ c.Tf("confirm.purge_this", rel) }>
+		@csrfField(c)
+		<input type="hidden" name="path" value={ rel }/>
+		<button class="btn btn-danger btn-sm" type="submit">{ c.T("instant.purge_path_btn") }</button>
+	</form>
+}

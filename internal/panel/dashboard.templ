@@ -1,0 +1,177 @@
+package panel
+
+import "github.com/hamedm311/Mirror-manager-Go/internal/store"
+
+templ dashboardPage(c *Ctx, d dashData) {
+	@layout(c, c.T("dash.title")) {
+		@pageHead(c.T("dash.title")) {
+			<span class="muted small">{ c.T("dash.auto_refresh") }</span>
+		}
+		<div id="dash" data-poll="/partials/dashboard" data-interval="15">
+			@dashboardBody(c, d)
+		</div>
+	}
+}
+
+templ dashboardBody(c *Ctx, d dashData) {
+	if !d.AgentOK {
+		@agentDown(c)
+	} else {
+		if d.Agent.ConfigError != "" {
+			<div class="alert alert-err" role="alert"><strong>{ c.T("dash.config_rejected") }</strong> <span class="mono">{ d.Agent.ConfigError }</span></div>
+		}
+		for _, w := range d.Agent.Warnings {
+			<div class="alert alert-warn" role="alert">{ w }</div>
+		}
+		if d.Agent.Shadow {
+			<div class="alert alert-info">{ c.T("dash.shadow") }</div>
+		}
+	}
+	if d.ConfigErr != "" {
+		<div class="alert alert-err" role="alert">{ c.T("dash.config_invalid") }</div>
+	}
+	<section class="stats" aria-label={ c.T("dash.summary") }>
+		for _, h := range healthStates {
+			<a class={ "stat h-" + h } href={ templ.URL("/mirrors?health=" + h) }>
+				<span class="stat-n">{ itoaI(d.Counts[h]) }</span>
+				<span class="stat-l"><span class="dot" aria-hidden="true"></span>{ c.T("health." + h) }</span>
+			</a>
+		}
+	</section>
+	<section class="card">
+		<h2>{ c.T("dash.mirrors") }</h2>
+		if len(d.Mirrors) == 0 {
+			<p class="empty">{ c.T("mirrors.none") }</p>
+		}
+		<div class="grid">
+			for _, m := range d.Mirrors {
+				@mirrorTile(c, m)
+			}
+		</div>
+	</section>
+	<div class="cols">
+		<section class="card">
+			<h2>{ c.T("dash.volumes") }</h2>
+			for _, v := range d.Volumes {
+				@volumeUsage(c, v)
+			}
+			if len(d.Volumes) == 0 {
+				<p class="empty">{ c.T("volumes.none") }</p>
+			}
+		</section>
+		<section class="card">
+			<h2>{ c.T("dash.active") }</h2>
+			@runList(c, d.Active, "queue.empty")
+		</section>
+	</div>
+	<div class="cols">
+		<section class="card">
+			<h2>{ c.T("dash.failures") }</h2>
+			@runList(c, d.Failures, "dash.no_failures")
+		</section>
+		<section class="card">
+			<h2><a href="/notifications?unread=1">{ c.T("dash.notifications") }</a></h2>
+			@noteList(c, d.Notes)
+		</section>
+	</div>
+}
+
+templ mirrorTile(c *Ctx, m mirrorCard) {
+	<a class={ "tile h-" + m.Health } href={ templ.URL("/mirrors/" + m.ID) } title={ m.Detail }>
+		<span class="tile-top">
+			<span class="dot" aria-hidden="true"></span>
+			<span class="tile-name">{ m.Name }</span>
+		</span>
+		<span class="tile-meta">
+			<span class="sr-only">{ c.T("health." + m.Health) }</span>
+			<span>{ c.T("mirrors.last_success") }: { c.Age(m.LastSuccess) }</span>
+		</span>
+		<span class="tile-flags">
+			if m.Active != "" {
+				<span class={ "badge s-" + m.Active }>{ c.T("state." + m.Active) }</span>
+			}
+			if m.Paused {
+				<span class="badge">{ c.T("mirrors.paused") }</span>
+			}
+			if !m.Enabled {
+				<span class="badge">{ c.T("mirrors.disabled") }</span>
+			}
+			if m.Failures > 0 {
+				<span class="badge sev-warn">{ c.Tf("mirrors.failures_n", m.Failures) }</span>
+			}
+		</span>
+	</a>
+}
+
+templ volumeUsage(c *Ctx, v volumeView) {
+	<div class="vol">
+		<div class="vol-head">
+			<strong>{ v.ID }</strong>
+			<span class="mono muted" dir="ltr">{ v.Mount }</span>
+			if !v.Known {
+				<span class="badge">{ c.T("volumes.not_sampled") }</span>
+			} else if !v.Mounted {
+				<span class="badge sev-crit">{ c.T("volumes.unmounted") }</span>
+			} else if !v.OK {
+				<span class="badge sev-crit">{ c.T("volumes.problem") }</span>
+			}
+		</div>
+		if v.HasSample {
+			<meter class={ "usage lvl-" + v.Level() } min="0" max="100" low={ itoaI(v.Warn) } high={ itoaI(v.Crit) } optimum="0" value={ ff(v.UsedPct) } title={ pctText(v.UsedPct) }>{ pctText(v.UsedPct) }</meter>
+			<div class="vol-foot small">
+				<span>{ c.Tf("volumes.used_of", pctText(v.UsedPct), bytesText(v.Total)) }</span>
+				<span>{ c.Tf("volumes.free", bytesText(v.Free)) }</span>
+			</div>
+		}
+		if v.Detail != "" {
+			<div class="small muted">{ v.Detail }</div>
+		}
+	</div>
+}
+
+templ runList(c *Ctx, runs []store.Run, emptyKey string) {
+	if len(runs) == 0 {
+		<p class="empty">{ c.T(emptyKey) }</p>
+	} else {
+		<ul class="list">
+			for _, r := range runs {
+				<li>
+					<a href={ templ.URL("/runs/" + itoa(r.ID)) }>
+						<span class="mono">#{ itoa(r.ID) }</span>
+						<strong>{ r.MirrorID }</strong>
+					</a>
+					@stateBadge(c, r.State)
+					<span class="muted small">
+						if r.FinishedAt > 0 {
+							{ c.Age(r.FinishedAt) }
+						} else if r.StartedAt > 0 {
+							{ c.Tf("runs.started_ago", c.Age(r.StartedAt)) }
+						} else {
+							{ c.Tf("runs.queued_ago", c.Age(r.QueuedAt)) }
+						}
+					</span>
+					if r.Error != "" {
+						<span class="small err-text">{ r.Error }</span>
+					}
+				</li>
+			}
+		</ul>
+	}
+}
+
+templ noteList(c *Ctx, notes []store.Notification) {
+	if len(notes) == 0 {
+		<p class="empty">{ c.T("notes.none_open") }</p>
+	} else {
+		<ul class="list">
+			for _, n := range notes {
+				<li>
+					@sevBadge(c, n.Severity)
+					<strong>{ c.T("event." + n.Event) }</strong>
+					<span>{ n.Subject }</span>
+					<span class="muted small">{ c.Age(n.TS) }</span>
+				</li>
+			}
+		</ul>
+	}
+}

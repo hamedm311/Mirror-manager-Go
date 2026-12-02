@@ -1,0 +1,103 @@
+mirrord migrate plan: old = crontab (cron time zone UTC) + old DB; new = mirrors.yaml (mode shadow, schedules UTC)
+
+[OK] debian
+  path      /mnt2/debian (volume mnt2, profile legacy-debian)
+  enabled   old: crontab line 3 active, no old DB task | new: enabled
+  schedule  old "0 */12 * * *" (crontab) | new "7 */12 * * *": staggered +7m
+  lock      old - | new -
+  old argv  /usr/bin/rsync -avH --numeric-ids --partial --delete-after --delay-updates --timeout=600 --stats rsync://ftp.tr.debian.org/debian/ /mnt2/debian   [crontab line 3]
+  new argv  /usr/bin/rsync --exclude=/project/trace/mirror.hostbaran.com -rlptvH --numeric-ids --partial --delete-after --delay-updates --safe-links --chmod=ug-s --timeout=600 --stats rsync://ftp.tr.debian.org/debian/ /mnt2/debian/
+  expected  D1 D4 D6 D7 S1
+
+[UNEXPECTED] kali
+  path      /mnt2/kali (volume mnt2, profile legacy-debian)
+  enabled   old: crontab line 4 active, no old DB task | new: disabled
+  schedule  old "0 5,17 * * *" (crontab) | new "0 5,17 * * *": same fires
+  lock      old /var/run/kali_rsync.lock | new /var/run/kali_rsync.lock
+  old argv  /usr/bin/rsync -v --perms --recursive --times --links --hard-links --partial --delete-after --delay-updates --stats mirror.netcologne.de::kali /mnt2/kali   [crontab line 4]
+  new argv  /usr/bin/rsync -rlptvH --numeric-ids --partial --delete-after --delay-updates --safe-links --chmod=ug-s --timeout=600 --stats rsync://mirror.netcologne.de/kali /mnt2/kali/
+  expected  D1 D2 D3 D6
+  UNEXPECTED command differs beyond the documented differences: only old: -v --perms --recursive --times --links --hard-links; only new: -rlptvH --numeric-ids
+
+[UNEXPECTED] almalinux
+  path      /mnt/almalinux (volume mnt, profile legacy-rhel)
+  enabled   old: crontab line 5 active, no old DB task | new: disabled
+  schedule  old "0 0,12 * * *" (crontab) | new "0 0,12 * * *": same fires
+  lock      old /var/run/alma_rsync.lock | new /var/run/other.lock
+  old argv  /usr/bin/rsync --exclude=.~tmp~ -rlptvSH --delete-delay --delay-updates --stats rsync://mirror.grid.uchicago.edu/alma/ /mnt/almalinux   [crontab line 5]
+  new argv  /usr/bin/rsync --exclude=.~tmp~ -rlptvSH --delete-delay --delay-updates --safe-links --chmod=ug-s --timeout=600 --stats rsync://mirror.grid.uchicago.edu/alma/ /mnt/almalinux/
+  expected  D1 D2 D6
+  UNEXPECTED the crontab line holds flock /var/run/alma_rsync.lock but legacy_lock is "/var/run/other.lock": cron and mirrord could overlap
+
+[UNEXPECTED] epel
+  path      /mnt/epel (volume mnt, profile legacy-rhel)
+  enabled   old: crontab line 6 active, no old DB task | new: disabled
+  schedule  old "30 0,12 * * *" (crontab) | new "30 1,13 * * *": every fire shifted by +1h (more than a stagger)
+  lock      old /var/run/epel_rsync.lock | new /var/run/epel_rsync.lock
+  old argv  /usr/bin/rsync --exclude=.~tmp~ -rlptvSH --delete-delay --delay-updates --stats rsync://ftp.fau.de/epel /mnt/epel   [crontab line 6]
+  new argv  /usr/bin/rsync --exclude=.~tmp~ -rlptvSH --delete-delay --delay-updates --safe-links --chmod=ug-s --timeout=600 --stats rsync://ftp.fau.de/epel /mnt/epel/
+  expected  D1 D2 D6
+  UNEXPECTED schedule changes: every fire shifted by +1h (more than a stagger)
+
+[NOTE] ubuntu
+  path      /mnt/ubuntu (volume mnt, profile script)
+  enabled   old: crontab line 7 active, old DB enabled | new: disabled
+  schedule  old "0 */6 * * *" (crontab) | new "10 */6 * * *": staggered +10m (= old DB schedule)
+  lock      old - | new -
+  old argv  /bin/sh /root/archive.sh   [crontab line 7]
+  new argv  /root/archive.sh
+  expected  D5 S1
+  note      paused in the old DB; pause it again with `mirrord ctl pause ubuntu`
+
+[NOTE] raspbian
+  path      /mnt2/raspbian (volume mnt2, profile legacy-debian)
+  enabled   old: no active crontab line, old DB enabled | new: disabled
+  schedule  old "5 */12 * * *" (old DB) | new "5 */12 * * *": same fires
+  lock      old - | new -
+  old argv  /usr/bin/rsync -avH --numeric-ids --partial --delete-after --delay-updates --timeout=600 --stats archive.raspbian.org::archive /mnt2/raspbian   [old DB task]
+  new argv  /usr/bin/rsync -rlptvH --numeric-ids --partial --delete-after --delay-updates --safe-links --chmod=ug-s --timeout=600 --stats rsync://archive.raspbian.org/archive /mnt2/raspbian/
+  expected  D1 D3 D6 D7
+  note      crontab line 8 is commented out
+
+[NOTE] fresh
+  path      /mnt/fresh (volume mnt, profile rsync-archive)
+  enabled   old: no active crontab line, no old DB task | new: disabled
+  schedule  old - | new "0 4 * * *"
+  lock      old - | new -
+  new argv  /usr/bin/rsync -rlptH --safe-links --delete-delay --delay-updates --chmod=ug-s --timeout=600 --stats rsync://fresh.example.org/fresh/ /mnt/fresh/
+  note      no old crontab line or old DB task syncs /mnt/fresh (new mirror)
+
+[UNEXPECTED] (crontab line 9)
+  path      /mnt/unknown (crontab)
+  enabled   old: crontab line 9 active, no old DB task | new: -
+  schedule  old "0 3 * * *" (crontab) | new -
+  lock      old - | new -
+  old argv  /usr/bin/rsync -a --stats rsync://unknown.example.org/x/ /mnt/unknown   [crontab line 9]
+  UNEXPECTED active crontab line has no mirror in mirrors.yaml (/mnt/unknown)
+
+[UNEXPECTED] orphan
+  path      /mnt/orphan (old DB)
+  enabled   old: no active crontab line, old DB enabled | new: -
+  schedule  old "0 1 * * *" (old DB) | new -
+  lock      old - | new -
+  old argv  /usr/bin/rsync -a --stats rsync://o.example.org/o/ /mnt/orphan   [old DB task]
+  UNEXPECTED old DB task is enabled but has no mirror in mirrors.yaml
+
+[NOTE] old-off
+  path      /mnt/old-off (old DB)
+  enabled   old: no active crontab line, old DB disabled | new: -
+  schedule  old "0 2 * * *" (old DB) | new -
+  lock      old - | new -
+  old argv  /usr/bin/rsync -a --stats rsync://x.example.org/x/ /mnt/old-off   [old DB task]
+  note      old DB task is disabled and has no mirror in mirrors.yaml (not migrated)
+
+10 rows: 1 ok, 4 with notes, 5 UNEXPECTED
+documented differences (expected):
+  D1  destination gets a trailing / (same rsync behaviour)
+  D2  --timeout=<io_timeout> always passed
+  D3  host::module written as rsync://host/module
+  D4  trace file excluded from deletion (--exclude=/<trace>)
+  D5  script executed directly (shebang), not via /bin/sh
+  D6  --safe-links and --chmod=ug-s always passed (no escaping symlinks, no setuid/setgid)
+  D7  -a reduced to -rlpt (no upstream owner/group, no device files as root)
+  S1  schedule staggered: same fires shifted by < 60 min

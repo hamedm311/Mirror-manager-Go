@@ -1,0 +1,367 @@
+# /etc/mirrord/mirrors.yaml — the 22 synced mirrors of mirror.hostbaran.com.
+#
+# Converted from the old system (seed.py MATRIX + root crontab). Profiles named
+# legacy-* reproduce the old cron rsync flags exactly; the only intended argv
+# differences are listed in docs/adr/0001-rsync-profiles.md (always --timeout,
+# trace auto-exclude, host::module written as rsync://host/module, trailing
+# slash on the destination). Schedules are the staggered UTC times of the old
+# manager. Every mirror starts disabled: enable them one by one after the
+# matching cron line is commented out (legacy_lock keeps both from overlapping).
+#
+# Fields: id, name, category, volume, path, enabled, upstreams, schedule,
+# profile, [script], [excludes], [delete], [bwlimit], [timeout=8h],
+# [io_timeout=600s], [priority=9], [legacy_lock], [trace], health, publish, [web_name=id].
+mirrors:
+
+  # two-stage Canonical script; it writes its own trace (project/trace/ubuntu.hostbaran.com)
+  - id: ubuntu
+    name: Ubuntu
+    category: debian
+    volume: mnt
+    path: /mnt/ubuntu
+    enabled: false
+    upstreams: ["rsync://archive.ubuntu.com/ubuntu/"]
+    schedule: "10 */6 * * *"
+    profile: script
+    script: /root/archive.sh
+    timeout: 12h
+    priority: 5
+    health:
+      kind: apt
+    publish:
+      https: true
+      rsync_module: true
+
+  # script writes .trace/mirror.hostbaran.com itself
+  - id: ubuntu-releases
+    name: Ubuntu Releases
+    category: iso
+    volume: mnt
+    path: /mnt/releases
+    enabled: false
+    upstreams: ["rsync://releases.ubuntu.com/releases"]
+    schedule: "40 */6 * * *"
+    profile: script
+    script: /root/releases.sh
+    timeout: 12h
+    priority: 5
+    health:
+      kind: iso
+    publish:
+      https: true
+
+  - id: almalinux
+    name: AlmaLinux
+    category: rhel
+    volume: mnt
+    path: /mnt/almalinux
+    enabled: false
+    upstreams: ["rsync://mirror.grid.uchicago.edu/alma/"]
+    schedule: "0 0,12 * * *"
+    profile: legacy-rhel
+    excludes: [".~tmp~"]
+    legacy_lock: /var/run/alma_rsync.lock
+    health:
+      kind: yum
+    publish:
+      https: true
+      rsync_module: true
+
+  - id: epel
+    name: EPEL
+    category: rhel
+    volume: mnt
+    path: /mnt/epel
+    enabled: false
+    upstreams: ["rsync://ftp.fau.de/epel"]
+    schedule: "30 0,12 * * *"
+    profile: legacy-rhel
+    excludes: [".~tmp~"]
+    legacy_lock: /var/run/epel_rsync.lock
+    health:
+      kind: yum
+    publish:
+      https: true
+
+  - id: cloudlinux
+    name: CloudLinux OS
+    category: rhel
+    volume: mnt
+    path: /mnt/repo.cloudlinux.com/cloudlinux
+    enabled: false
+    upstreams: ["rsync://rsync.upstream.cloudlinux.com/CLOUDLINUX/"]
+    schedule: "30 1,13 * * *"
+    profile: legacy-cloudlinux
+    legacy_lock: /var/run/clrepo_rsync.lock
+    health:
+      kind: yum
+    publish:
+      https: true
+
+  - id: cloudlinux-swng
+    name: CloudLinux SWNG
+    category: rhel
+    volume: mnt
+    path: /mnt/repo.cloudlinux.com/swng
+    enabled: false
+    upstreams: ["rsync://rsync.upstream.cloudlinux.com/SWNG/"]
+    schedule: "0 1,13 * * *"
+    profile: legacy-cloudlinux
+    legacy_lock: /var/run/swng_rsync.lock
+    health:
+      kind: yum
+    publish:
+      https: true
+
+  # sentinel: verify the file exists in the tree
+  - id: plesk-linux
+    name: Plesk Linux
+    category: app
+    volume: mnt
+    path: /mnt/plesk/autoinstall
+    enabled: false
+    upstreams: ["rsync://rsync.autoinstall.plesk.com/autoinstall"]
+    schedule: "0 2,14 * * *"
+    profile: legacy-cloudlinux
+    legacy_lock: /var/run/plesk-lin_rsync.lock
+    health:
+      kind: generic
+      sentinel: products.inf3
+    publish:
+      https: true
+
+  # sentinel: verify the file exists in the tree
+  - id: plesk-win
+    name: Plesk Windows
+    category: app
+    volume: mnt
+    path: /mnt/plesk/autoinstall-win
+    enabled: false
+    upstreams: ["rsync://rsync.autoinstall-win.plesk.com/autoinstall"]
+    schedule: "30 2,14 * * *"
+    profile: legacy-cloudlinux
+    legacy_lock: /var/run/plesk-win_rsync.lock
+    health:
+      kind: generic
+      sentinel: products.inf3
+    publish:
+      https: true
+
+  # old source: mirror.netcologne.de::mariadb
+  - id: mariadb
+    name: MariaDB
+    category: app
+    volume: mnt2
+    path: /mnt2/mariadb
+    enabled: false
+    upstreams: ["rsync://mirror.netcologne.de/mariadb"]
+    schedule: "0 3,15 * * *"
+    profile: legacy-mariadb
+    legacy_lock: /var/run/mariadb_rsync.lock
+    health:
+      kind: yum
+    publish:
+      https: true
+
+  - id: debian
+    name: Debian
+    category: debian
+    volume: mnt2
+    path: /mnt2/debian
+    enabled: false
+    upstreams: ["rsync://ftp.tr.debian.org/debian/"]
+    schedule: "7 */12 * * *"
+    profile: legacy-debian
+    priority: 8
+    trace:
+      file: project/trace/mirror.hostbaran.com
+      hostname: mirror.hostbaran.com
+    health:
+      kind: apt
+    publish:
+      https: true
+      rsync_module: true
+
+  - id: debian-security
+    name: Debian Security
+    category: security
+    volume: mnt2
+    path: /mnt2/debian-security
+    enabled: false
+    upstreams: ["rsync://ftp.tr.debian.org/debian-security/"]
+    schedule: "17 */12 * * *"
+    profile: legacy-debian
+    priority: 8
+    legacy_lock: /var/run/debsec_rsync.lock
+    health:
+      kind: apt
+    publish:
+      https: true
+
+  - id: debian-cd
+    name: Debian CD
+    category: iso
+    volume: mnt2
+    path: /mnt2/debian-cd
+    enabled: false
+    upstreams: ["rsync://cdimage.debian.org/debian-cd/"]
+    schedule: "27 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: iso
+    publish:
+      https: true
+
+  # old source: rsync-packages.linuxmint.com::packages
+  - id: linuxmint
+    name: Linux Mint (packages)
+    category: debian
+    volume: mnt2
+    path: /mnt2/linuxmint
+    enabled: false
+    upstreams: ["rsync://rsync-packages.linuxmint.com/packages"]
+    schedule: "37 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: apt
+    publish:
+      https: true
+
+  # old source: pub.linuxmint.com::pub
+  - id: linuxmint-iso
+    name: Linux Mint (ISO)
+    category: iso
+    volume: mnt2
+    path: /mnt2/linuxmint-iso
+    enabled: false
+    upstreams: ["rsync://pub.linuxmint.com/pub"]
+    schedule: "47 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: iso
+    publish:
+      https: true
+
+  # old source: archive.raspbian.org::archive
+  - id: raspbian
+    name: Raspbian
+    category: debian
+    volume: mnt3
+    path: /mnt3/raspbian
+    enabled: false
+    upstreams: ["rsync://archive.raspbian.org/archive"]
+    schedule: "5 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: apt
+    publish:
+      https: true
+
+  # old source: ftp.halifax.rwth-aachen.de::manjaro
+  - id: manjaro
+    name: Manjaro
+    category: independent
+    volume: mnt3
+    path: /mnt3/manjaro
+    enabled: false
+    upstreams: ["rsync://ftp.halifax.rwth-aachen.de/manjaro"]
+    schedule: "15 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: pacman
+    publish:
+      https: true
+
+  # old source: ftp.se.freebsd.org::FreeBSD
+  - id: freebsd
+    name: FreeBSD
+    category: bsd
+    volume: mnt3
+    path: /mnt3/freebsd
+    enabled: false
+    upstreams: ["rsync://ftp.se.freebsd.org/FreeBSD"]
+    schedule: "25 */12 * * *"
+    profile: legacy-debian
+    timeout: 12h
+    health:
+      kind: bsd
+    publish:
+      https: true
+
+  # old source: ftp.fau.de::gentoo
+  - id: gentoo
+    name: Gentoo
+    category: independent
+    volume: mnt3
+    path: /mnt3/gentoo
+    enabled: false
+    upstreams: ["rsync://ftp.fau.de/gentoo"]
+    schedule: "35 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: gentoo
+    publish:
+      https: true
+
+  # old source: ftp.fau.de::gentoo-portage
+  - id: gentoo-portage
+    name: Gentoo Portage
+    category: independent
+    volume: mnt3
+    path: /mnt3/gentoo-portage
+    enabled: false
+    upstreams: ["rsync://ftp.fau.de/gentoo-portage"]
+    schedule: "45 */12 * * *"
+    profile: legacy-debian
+    health:
+      kind: gentoo
+    publish:
+      https: true
+
+  - id: archlinux
+    name: Arch Linux
+    category: independent
+    volume: mnt2
+    path: /mnt2/archlinux
+    enabled: false
+    upstreams: ["rsync://mirror.rackspace.com/archlinux/"]
+    schedule: "30 3,15 * * *"
+    profile: legacy-arch
+    legacy_lock: /var/run/arch_rsync.lock
+    health:
+      kind: pacman
+    publish:
+      https: true
+      rsync_module: true
+
+  # old source: mirror.netcologne.de::kali
+  - id: kali
+    name: Kali Linux
+    category: security
+    volume: mnt2
+    path: /mnt2/kali
+    enabled: false
+    upstreams: ["rsync://mirror.netcologne.de/kali"]
+    schedule: "0 5,17 * * *"
+    profile: legacy-arch
+    legacy_lock: /var/run/kali_rsync.lock
+    health:
+      kind: apt
+    publish:
+      https: true
+
+  # old source: mirror.netcologne.de::kali-images
+  - id: kali-images
+    name: Kali Images
+    category: iso
+    volume: mnt2
+    path: /mnt2/kali-images
+    enabled: false
+    upstreams: ["rsync://mirror.netcologne.de/kali-images"]
+    schedule: "30 5,17 * * *"
+    profile: legacy-arch
+    legacy_lock: /var/run/kaliimg_rsync.lock
+    health:
+      kind: iso
+    publish:
+      https: true

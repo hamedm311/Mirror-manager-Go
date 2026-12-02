@@ -1,0 +1,7 @@
+# Test config for the migrate plan golden test.
+shadow: true
+volumes:
+  - id: mnt
+    mount: /mnt
+  - id: mnt2
+    mount: /mnt2

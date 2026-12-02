@@ -1,0 +1,325 @@
+package panel
+
+import (
+	"strings"
+
+	"github.com/hamedm311/Mirror-manager-Go/internal/store"
+)
+
+templ mirrorsPage(c *Ctx, d mirrorsData) {
+	@layout(c, c.T("mirrors.title")) {
+		@pageHead(c.T("mirrors.title")) {
+			<span class="muted small">{ c.Tf("mirrors.shown", len(d.Mirrors), d.Total) }</span>
+		}
+		<form method="get" action="/mirrors" class="filters card" role="search">
+			<label class="field">
+				<span>{ c.T("filter.search") }</span>
+				<input type="search" name="q" value={ d.Filter.Q } maxlength="100"/>
+			</label>
+			<label class="field">
+				<span>{ c.T("filter.health") }</span>
+				<select name="health">
+					<option value="">{ c.T("filter.all") }</option>
+					for _, h := range healthStates {
+						<option value={ h } selected?={ d.Filter.Health == h }>{ c.T("health." + h) }</option>
+					}
+				</select>
+			</label>
+			<label class="field">
+				<span>{ c.T("filter.category") }</span>
+				<select name="category">
+					<option value="">{ c.T("filter.all") }</option>
+					for _, x := range d.Categories {
+						<option value={ x } selected?={ d.Filter.Category == x }>{ x }</option>
+					}
+				</select>
+			</label>
+			<label class="field">
+				<span>{ c.T("filter.volume") }</span>
+				<select name="volume">
+					<option value="">{ c.T("filter.all") }</option>
+					for _, x := range d.Volumes {
+						<option value={ x } selected?={ d.Filter.Volume == x }>{ x }</option>
+					}
+				</select>
+			</label>
+			<label class="field">
+				<span>{ c.T("filter.state") }</span>
+				<select name="state">
+					<option value="">{ c.T("filter.all") }</option>
+					for _, x := range []string{"enabled", "disabled", "paused", "active", "failing"} {
+						<option value={ x } selected?={ d.Filter.State == x }>{ c.T("filter.state_" + x) }</option>
+					}
+				</select>
+			</label>
+			<div class="filter-actions">
+				<button class="btn" type="submit">{ c.T("filter.apply") }</button>
+				<a class="btn btn-ghost" href="/mirrors">{ c.T("filter.reset") }</a>
+			</div>
+		</form>
+		<div class="card table-wrap">
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("mirrors.col_mirror") }</th>
+						<th>{ c.T("mirrors.col_health") }</th>
+						<th>{ c.T("mirrors.last_success") }</th>
+						<th>{ c.T("mirrors.col_category") }</th>
+						<th>{ c.T("mirrors.col_volume") }</th>
+						<th>{ c.T("mirrors.col_size") }</th>
+						<th>{ c.T("mirrors.col_status") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(d.Mirrors) == 0 {
+						@emptyRow(c, 7, "mirrors.none_match")
+					}
+					for _, m := range d.Mirrors {
+						<tr>
+							<td><a href={ templ.URL("/mirrors/" + m.ID) }><strong>{ m.Name }</strong></a> <span class="mono muted small">{ m.ID }</span></td>
+							<td title={ m.Detail }>@healthBadge(c, m.Health)</td>
+							<td>{ c.Age(m.LastSuccess) }</td>
+							<td>{ m.Category }</td>
+							<td>{ m.Volume }</td>
+							<td class="num">{ pbytes(m.SizeBytes) }</td>
+							<td>
+								if m.Active != "" {
+									<a href={ templ.URL("/runs/" + itoa(m.ActiveRunID)) }>@stateBadge(c, m.Active)</a>
+								}
+								if m.Paused {
+									<span class="badge">{ c.T("mirrors.paused") }</span>
+								}
+								if !m.Enabled {
+									<span class="badge">{ c.T("mirrors.disabled") }</span>
+								}
+								if m.Failures > 0 {
+									<span class="badge sev-warn">{ c.Tf("mirrors.failures_n", m.Failures) }</span>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+templ mirrorPage(c *Ctx, d mirrorDetail) {
+	@layout(c, d.M.Name) {
+		@pageHead(d.M.Name) {
+			@healthBadge(c, d.Card.Health)
+			if d.Card.Paused {
+				<span class="badge">{ c.T("mirrors.paused") }</span>
+			}
+			if !d.M.Enabled {
+				<span class="badge">{ c.T("mirrors.disabled") }</span>
+			}
+		}
+		if c.Can("operator") {
+			<section class="card actions" aria-label={ c.T("mirror.actions") }>
+				if d.Card.Active == "" {
+					if d.M.Enabled {
+						@actionForm(c, "/mirrors/"+d.M.ID+"/run", "mirror.run", "btn-primary", "")
+					}
+				} else {
+					@actionForm(c, "/mirrors/"+d.M.ID+"/stop", "mirror.stop", "btn-danger", c.Tf("confirm.stop", d.M.ID))
+				}
+				if d.Card.Paused {
+					@actionForm(c, "/mirrors/"+d.M.ID+"/resume", "mirror.resume", "", "")
+				} else {
+					@actionForm(c, "/mirrors/"+d.M.ID+"/pause", "mirror.pause", "", c.Tf("confirm.pause", d.M.ID))
+				}
+			</section>
+		}
+		<div class="cols">
+			<section class="card">
+				<h2>{ c.T("mirror.state") }</h2>
+				<dl class="kv">
+					<dt>{ c.T("mirror.health_detail") }</dt>
+					<dd>
+						if d.State.HealthDetail != "" {
+							{ d.State.HealthDetail }
+						} else {
+							—
+						}
+					</dd>
+					<dt>{ c.T("mirrors.last_success") }</dt>
+					<dd>{ c.Time(d.State.LastSuccessAt) } <span class="muted">({ c.Age(d.State.LastSuccessAt) })</span></dd>
+					<dt>{ c.T("mirror.last_attempt") }</dt>
+					<dd>{ c.Time(d.State.LastAttemptAt) }</dd>
+					<dt>{ c.T("mirror.last_change") }</dt>
+					<dd>{ c.Time(d.State.LastChangeAt) }</dd>
+					<dt>{ c.T("mirror.last_check") }</dt>
+					<dd>{ c.Time(d.State.LastCheckAt) }</dd>
+					<dt>{ c.T("mirror.next_run") }</dt>
+					<dd>{ c.Time(d.State.NextRunAt) }</dd>
+					<dt>{ c.T("mirror.failures") }</dt>
+					<dd>{ itoaI(d.State.ConsecutiveFailures) }</dd>
+					<dt>{ c.T("mirrors.col_size") }</dt>
+					<dd>{ pbytes(d.State.SizeBytes) } · { c.Tf("mirror.files_n", pint(d.State.SizeFiles)) }</dd>
+					if d.Card.Active != "" {
+						<dt>{ c.T("mirror.active_run") }</dt>
+						<dd><a href={ templ.URL("/runs/" + itoa(d.Card.ActiveRunID)) }>#{ itoa(d.Card.ActiveRunID) }</a> @stateBadge(c, d.Card.Active)</dd>
+					}
+				</dl>
+			</section>
+			<section class="card">
+				<h2>{ c.T("mirror.config") }</h2>
+				<dl class="kv">
+					<dt>{ c.T("mirror.id") }</dt>
+					<dd class="mono">{ d.M.ID }</dd>
+					<dt>{ c.T("mirrors.col_category") }</dt>
+					<dd>{ d.M.Category }</dd>
+					<dt>{ c.T("mirrors.col_volume") }</dt>
+					<dd>{ d.M.Volume } · <span class="mono" dir="ltr">{ d.M.Path }</span></dd>
+					<dt>{ c.T("mirror.schedule") }</dt>
+					<dd class="mono" dir="ltr">{ d.M.Schedule } (UTC)</dd>
+					<dt>{ c.T("mirror.profile") }</dt>
+					<dd class="mono">{ d.M.Profile }</dd>
+					if d.M.Script != "" {
+						<dt>{ c.T("mirror.script") }</dt>
+						<dd class="mono" dir="ltr">{ d.M.Script }</dd>
+					}
+					<dt>{ c.T("mirror.upstreams") }</dt>
+					<dd>
+						for _, u := range d.M.Upstreams {
+							<div class="mono" dir="ltr">{ u }</div>
+						}
+					</dd>
+					if len(d.M.Excludes) > 0 {
+						<dt>{ c.T("mirror.excludes") }</dt>
+						<dd class="mono" dir="ltr">{ strings.Join(d.M.Excludes, " ") }</dd>
+					}
+					<dt>{ c.T("mirror.delete") }</dt>
+					<dd class="mono">{ d.M.EffectiveDelete() }</dd>
+					<dt>{ c.T("mirror.bwlimit") }</dt>
+					<dd>
+						if d.M.Bwlimit > 0 {
+							{ bytesText(int64(d.M.Bwlimit)) }/s
+						} else {
+							{ c.T("mirror.unlimited") }
+						}
+					</dd>
+					<dt>{ c.T("mirror.timeouts") }</dt>
+					<dd>{ d.M.Timeout.String() } · { d.M.IOTimeout.String() }</dd>
+					<dt>{ c.T("mirror.priority") }</dt>
+					<dd>{ itoaI(d.M.Priority) }</dd>
+					<dt>{ c.T("mirror.health_cfg") }</dt>
+					<dd>
+						<span class="mono">{ d.M.Health.Kind }</span>
+						if d.M.Health.Sentinel != "" {
+							· <span class="mono" dir="ltr">{ d.M.Health.Sentinel }</span>
+						}
+						· { c.Tf("mirror.max_age", d.MaxAge) }
+					</dd>
+					if d.M.LegacyLock != "" {
+						<dt>{ c.T("mirror.legacy_lock") }</dt>
+						<dd class="mono" dir="ltr">{ d.M.LegacyLock }</dd>
+					}
+				</dl>
+			</section>
+		</div>
+		<section class="card">
+			<h2>{ c.T("mirror.argv") }</h2>
+			for _, a := range d.Argv {
+				<div class="argv">
+					<div class="small muted mono" dir="ltr">{ a.Upstream }</div>
+					if a.Err != "" {
+						<div class="err-text">{ a.Err }</div>
+					} else {
+						<pre class="code" dir="ltr">{ a.Argv }</pre>
+					}
+				</div>
+			}
+		</section>
+		<section class="card table-wrap">
+			<h2>{ c.T("mirror.runs") }</h2>
+			@runsTable(c, d.Runs)
+			<nav class="pager">
+				if d.Before > 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL("/mirrors/" + d.M.ID) }>{ c.T("pager.newest") }</a>
+				}
+				if d.NextBefore > 0 {
+					<a class="btn btn-ghost btn-sm" href={ templ.URL("/mirrors/" + d.M.ID + "?before=" + itoa(d.NextBefore)) }>{ c.T("pager.older") }</a>
+				}
+			</nav>
+		</section>
+		<section class="card table-wrap">
+			<h2>{ c.T("mirror.health_history") }</h2>
+			<table class="table">
+				<thead>
+					<tr>
+						<th>{ c.T("col.time") }</th>
+						<th>{ c.T("mirrors.col_health") }</th>
+						<th>{ c.T("mirror.local_mtime") }</th>
+						<th>{ c.T("mirror.upstream_mtime") }</th>
+						<th>{ c.T("col.detail") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					if len(d.Health) == 0 {
+						@emptyRow(c, 5, "mirror.no_checks")
+					}
+					for _, h := range d.Health {
+						<tr>
+							<td class="nowrap">{ c.Time(h.TS) }</td>
+							<td>@healthBadge(c, h.State)</td>
+							<td class="nowrap">{ c.Time(h.LocalMtime) }</td>
+							<td class="nowrap">{ c.Time(h.UpstreamMtime) }</td>
+							<td class="small">{ h.Detail }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+	}
+}
+
+templ actionForm(c *Ctx, action, labelKey, class, confirm string) {
+	<form method="post" action={ templ.URL(action) } class="inline"
+		if confirm != "" {
+			data-confirm={ confirm }
+		}
+	>
+		@csrfField(c)
+		<button class={ "btn " + class } type="submit">{ c.T(labelKey) }</button>
+	</form>
+}
+
+templ runsTable(c *Ctx, runs []store.Run) {
+	<table class="table">
+		<thead>
+			<tr>
+				<th>{ c.T("runs.col_id") }</th>
+				<th>{ c.T("runs.col_state") }</th>
+				<th>{ c.T("runs.col_trigger") }</th>
+				<th>{ c.T("runs.col_queued") }</th>
+				<th>{ c.T("runs.col_duration") }</th>
+				<th>{ c.T("runs.col_transferred") }</th>
+				<th>{ c.T("runs.col_exit") }</th>
+			</tr>
+		</thead>
+		<tbody>
+			if len(runs) == 0 {
+				@emptyRow(c, 7, "runs.none")
+			}
+			for _, r := range runs {
+				<tr>
+					<td><a class="mono" href={ templ.URL("/runs/" + itoa(r.ID)) }>#{ itoa(r.ID) }</a></td>
+					<td>@stateBadge(c, r.State)</td>
+					<td>{ c.T("trigger." + r.Trigger) }</td>
+					<td class="nowrap">{ c.Time(r.QueuedAt) }</td>
+					<td class="nowrap">
+						if r.StartedAt > 0 && r.FinishedAt > 0 {
+							{ c.Dur(r.FinishedAt - r.StartedAt) }
+						} else {
+							—
+						}
+					</td>
+					<td class="num">{ pbytes(r.BytesTransferred) }</td>
+					<td class="mono">{ pint(r.ExitCode) }</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}

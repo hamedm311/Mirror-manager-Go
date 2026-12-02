@@ -1,0 +1,1684 @@
+# /etc/mirrord/site.yaml — content of the public site (mirrord site build).
+#
+# Converted from the old etc/site-data.json (all 27 mirrors, fa + en texts,
+# setup snippets per version, categories); content fixes are listed in
+# docs/adr/0002-site-content.md. Mirror paths, health, sizes and sync times
+# are NOT here: they come from mirrors.yaml and the database.
+#
+# In guide code blocks {base} is site_url (no trailing slash) and {rsync} is
+# rsync_url (no trailing slash). A mirror entry is joined with mirrors.yaml by
+# id (or web_name); entries without a configured mirror are listed as "not
+# monitored" (served from the webroot, not synced by mirrord).
+# setup.mode auto = handled by /setup.sh (manager + distro + tested arches).
+site:
+  name:
+    en: Hostbaran Mirror
+    fa: میرور هاست باران
+  main_site: https://hostbaran.com
+  support_email: support@hostbaran.com
+  setup_version: 2.0.0
+categories:
+  - id: debian
+    name:
+      en: Debian-based
+      fa: Debian-based
+  - id: rhel
+    name:
+      en: RHEL-based
+      fa: RHEL-based
+  - id: independent
+    name:
+      en: Independent
+      fa: مستقل
+  - id: security
+    name:
+      en: Security
+      fa: امنیت
+  - id: iso
+    name:
+      en: ISO
+      fa: ISO
+  - id: bsd
+    name:
+      en: BSD
+      fa: BSD
+  - id: app
+    name:
+      en: Software
+      fa: نرم‌افزار
+stats:
+  - id: bandwidth
+    label:
+      en: Server bandwidth
+      fa: پهنای باند سرور
+    value:
+      en: 10 Gbps
+      fa: ۱۰ Gbps
+  - id: protocols
+    label:
+      en: Access protocols
+      fa: پروتکل دسترسی
+    value:
+      en: HTTP · HTTPS · Rsync
+      fa: HTTP · HTTPS · Rsync
+  - id: uptime
+    label:
+      en: Guaranteed uptime
+      fa: آپتایم تضمین‌شده
+    value:
+      en: 99.9%
+      fa: ۹۹٫۹٪
+texts:
+  en:
+    about.back: Back to all mirrors
+    about.files: Browse files
+    about.health: Health
+    about.https: HTTPS
+    about.lastSync: Last successful sync
+    about.never: not yet
+    about.rsync: rsync
+    about.size: Size on disk
+    about.urls: Addresses
+    brand: Hostbaran Mirror
+    docTitle: Linux Mirror in Iran | Ubuntu, Debian & AlmaLinux Downloads | Hostbaran
+    feat.ir.d: Lowest latency for Iranian users — no circumvention tools needed.
+    feat.ir.t: Hosted in Iran
+    feat.speed.d: A 10 Gbps port and NVMe storage; no speed or traffic caps at all.
+    feat.speed.t: Blazing speed
+    feat.stable.d: Hostbaran infrastructure with 99.9% uptime, monitoring and 24/7 support.
+    feat.stable.t: Enterprise stability
+    feat.sub: A download experience worthy of Iranian users.
+    feat.sync.d: Every repository syncs with upstream every 2 hours and is verified.
+    feat.sync.t: Continuously synced
+    filters.all: All
+    filters.app: Software
+    filters.bsd: BSD
+    filters.debian: Debian-based
+    filters.independent: Independent
+    filters.iso: ISO
+    filters.rhel: RHEL-based
+    filters.security: Security
+    filtersAria: Category filter
+    footer.contact: Contact
+    footer.copy: © {y} Hostbaran — All rights reserved.
+    footer.email: Support email
+    footer.home: Hostbaran main site
+    footer.links: Links
+    footer.made: Made with
+    footer.pDedicated: Dedicated Servers
+    footer.pHost: Fast Hosting
+    footer.pSsl: SSL Certificates
+    footer.pVps: VPS Servers
+    footer.products: Hostbaran Products
+    footer.support: Support center
+    footer.tagline: A free, always-on mirror for Iran’s Linux community — a gift from Hostbaran.
+    footerLinksAria: Footer links
+    guide.copy: Copy
+    guide.heading: Point {name} at the Hostbaran mirror
+    guide.headingIso: Download {name} from the Hostbaran mirror
+    guide.headingSetup: Install/upgrade {name} from the Hostbaran mirror
+    guide.sub: Check your OS version first (lsb_release -a), then copy the config made for that exact version — simple and confusion-free.
+    guide.title: Usage guide
+    guideTabsAria: Distribution guides
+    hero.badge: Free · Blazing-fast · Hosted in Iran
+    hero.cta: Browse mirrors
+    hero.cta2: Repository setup guide
+    hero.ctaSetup: Quick setup in one command
+    hero.official: Official Ubuntu mirror of Iran
+    hero.officialTip: See it on the official Ubuntu mirrors list
+    hero.sub: Hostbaran Mirror runs on powerful servers inside Iran. Get Ubuntu, Debian, Linux Mint, AlmaLinux, Arch, Kali and FreeBSD with no traffic limits and the lowest possible latency.
+    hero.title1: The most complete & fastest
+    hero.title2: mirror in Iran
+    langBtn: فا — تغییر زبان به فارسی
+    langSwitch: فارسی
+    langSwitchTip: Show this page in Persian
+    menu: Toggle menu
+    metaDesc: Free, high-speed Linux & BSD mirror inside Iran. Download Ubuntu, Debian, Linux Mint, AlmaLinux, Arch, Manjaro, FreeBSD, MariaDB, EPEL and Kali with no traffic limits and 99.9% uptime, from Hostbaran.
+    mirrors.autoSynced: '{name} mirror — auto-synced and published'
+    mirrors.copyHttps: Copy HTTPS link for {name}
+    mirrors.copyHttpsMsg: HTTPS link copied
+    mirrors.copyHttpsTip: Copy the HTTPS URL for repository setup
+    mirrors.copyRsync: Copy rsync link for {name}
+    mirrors.copyRsyncMsg: rsync link copied
+    mirrors.copyRsyncTip: Copy the rsync URL for server-side syncing
+    mirrors.count: '{n} mirrors'
+    mirrors.emptyD: Try another keyword or change the category filter.
+    mirrors.emptyT: No mirror found
+    mirrors.guide: Guide
+    mirrors.guideTip: Repository setup guide for {name}
+    mirrors.health.broken: Broken
+    mirrors.health.disabled: Disabled
+    mirrors.health.healthy: Healthy
+    mirrors.health.lagging: Lagging
+    mirrors.health.paused: Paused
+    mirrors.health.stale: Stale
+    mirrors.health.unknown: Unknown
+    mirrors.health.unmanaged: Not monitored
+    mirrors.officialTip: Listed on the official Ubuntu mirrors list (Launchpad)
+    mirrors.online: Available
+    mirrors.open: Open
+    mirrors.openTip: Browse {name} files in a new tab
+    mirrors.rel.day: '{n} d ago'
+    mirrors.rel.hour: '{n} h ago'
+    mirrors.rel.min: '{n} min ago'
+    mirrors.rel.now: just now
+    mirrors.setup: Setup
+    mirrors.setupTip: Safely configure the {name} repository with the setup script
+    mirrors.sizeTip: Total mirror size on disk
+    mirrors.sub: Every repository is served over HTTP/HTTPS and rsync. Copy a link or jump straight into a directory.
+    mirrors.syncTip: Last successful sync
+    mirrors.title: Available mirrors
+    mirrors.verified: Iran's official Ubuntu mirror
+    nav.features: Why Hostbaran Mirror?
+    nav.guide: Usage Guide
+    nav.mirrors: Mirrors
+    nav.setup: Quick Setup
+    nav.status: Status
+    navAria: Main navigation
+    search.label: Search mirrors
+    search.ph: Search… e.g. ubuntu or debian
+    setup.advanced: Advanced commands
+    setup.advancedHint: Run these commands to inspect the mirror list, version and usage help.
+    setup.arches: 'Tested architectures: {arches}'
+    setup.archesLabel: Architectures
+    setup.auto: Automatic setup available
+    setup.autoGroup: Automated repository setup
+    setup.backupNote: A real backup is created before changes, and the restore command is printed in the output.
+    setup.checksumFile: Checksum file
+    setup.checksumLabel: Verify checksum
+    setup.commandLabel: Download, verify SHA256 and run
+    setup.copied: Setup command copied
+    setup.copy: Copy command
+    setup.downloadLabel: Download script
+    setup.dryCommandLabel: Preview without changes
+    setup.dryCopied: Dry-run command copied
+    setup.dryHint: Shows exactly which files would change without writing or touching packages.
+    setup.dryRun: Dry run
+    setup.guide: Specialist guide
+    setup.guideAction: Open guide
+    setup.guideGroup: Downloads and specialist guides
+    setup.manager.apk: apk
+    setup.manager.apt: apt / deb822
+    setup.manager.dnf: dnf / yum
+    setup.manager.pacman: pacman
+    setup.managerLabel: Package manager
+    setup.noAuto: This mirror cannot be configured automatically by the shell script; use its dedicated guide instead.
+    setup.notesTitle: Safe execution
+    setup.restore: Restore
+    setup.restoreCommandLabel: Restore the latest run
+    setup.restoreCopied: Restore command copied
+    setup.restoreHint: Restores the last files changed by this script from its own backup.
+    setup.rootNote: The real run requires root. The OS, release, architecture and repository availability are checked before anything changes.
+    setup.selectLabel: Choose a mirror
+    setup.selectPlaceholder: Choose a mirror
+    setup.sub: Choose a mirror. The script only changes repositories that can be automated, and validates and backs up before writing.
+    setup.tabSetup: Set up
+    setup.tabsAria: Mirror setup modes
+    setup.title: Quick mirror setup
+    setup.verifyNote: Do not use curl | sh. Download the script, verify its SHA256, inspect it, then run it.
+    setup.version: Version {version}
+    setup.versionLabel: Script version
+    setup.view: View script
+    skip: Skip to main content
+    stats.bandwidth: Server bandwidth
+    stats.lastSync: Latest sync
+    stats.mirrors: Mirrors available
+    stats.protocols: Access protocols
+    stats.uptime: Guaranteed uptime
+    stats.volume: Total mirror size
+    statsAria: Service statistics
+    status.checked: Last check
+    status.health: Health
+    status.json: machine-readable (JSON)
+    status.lastSync: Last sync
+    status.mirror: Mirror
+    status.size: Size
+    status.strip: Freshness, last 30 days
+    status.stripTip: One cell per day, showing the worst state seen that day.
+    status.sub: Each mirror's freshness is judged by comparing its index files (Release, repomd.xml, …) with its upstream.
+    status.title: Mirror status
+    theme.dark: Switch to dark mode
+    theme.light: Switch to light mode
+    toast.copied: Copied to clipboard
+    toast.fail: Copy failed
+  fa:
+    about.back: بازگشت به فهرست میرورها
+    about.files: مرور فایل‌ها
+    about.health: وضعیت سلامت
+    about.https: HTTPS
+    about.lastSync: آخرین همگام‌سازی موفق
+    about.never: هنوز ثبت نشده
+    about.rsync: rsync
+    about.size: حجم روی دیسک
+    about.urls: آدرس‌ها
+    brand: میرور هاست باران
+    docTitle: میرور لینوکس ایران | دانلود پرسرعت اوبونتو و دبیان | هاست باران
+    feat.ir.d: کمترین تأخیر برای کاربران ایرانی؛ بدون نیاز به فیلترشکن.
+    feat.ir.t: میزبانی داخل ایران
+    feat.speed.d: درگاه ۱۰ گیگابیتی و دیسک‌های NVMe؛ دانلود بدون سقف سرعت و ترافیک.
+    feat.speed.t: سرعت خیره‌کننده
+    feat.stable.d: زیرساخت هاست باران با آپتایم ۹۹٫۹٪، مانیتورینگ و پشتیبانی ۲۴/۷.
+    feat.stable.t: پایداری سازمانی
+    feat.sub: تجربه‌ی دانلودی که شایسته‌ی کاربران ایرانی است.
+    feat.sync.d: همه‌ی مخازن هر ۲ ساعت با منبع اصلی همگام و صحت‌سنجی می‌شوند.
+    feat.sync.t: همگام‌سازی مداوم
+    filters.all: همه
+    filters.app: نرم‌افزار
+    filters.bsd: BSD
+    filters.debian: Debian-based
+    filters.independent: مستقل
+    filters.iso: ISO
+    filters.rhel: RHEL-based
+    filters.security: امنیت
+    filtersAria: فیلتر دسته‌بندی
+    footer.contact: تماس
+    footer.copy: © {y} هاست باران — تمامی حقوق محفوظ است.
+    footer.email: ایمیل پشتیبانی
+    footer.home: سایت اصلی هاست باران
+    footer.links: لینک‌ها
+    footer.made: ساخته‌شده با
+    footer.pDedicated: سرور اختصاصی
+    footer.pHost: هاست پرسرعت
+    footer.pSsl: گواهینامه SSL
+    footer.pVps: سرور مجازی
+    footer.products: محصولات هاست باران
+    footer.support: مرکز پشتیبانی
+    footer.tagline: میرور رایگان و همیشه‌در دسترس برای جامعه‌ی لینوکس ایران — هدیه‌ای از هاست باران.
+    footerLinksAria: لینک‌های فوتر
+    guide.copy: کپی
+    guide.heading: تغییر میرور {name} به میرور هاست باران
+    guide.headingIso: دانلود {name} از میرور هاست باران
+    guide.headingSetup: نصب و ارتقای {name} از میرور هاست باران
+    guide.sub: اول نسخه‌ی سیستم‌عامل خودتان را چک کنید (lsb_release -a)، بعد تنظیمات آماده‌ی همان نسخه را کپی کنید — ساده و بدون سردرگمی.
+    guide.title: راهنمای استفاده
+    guideTabsAria: راهنمای توزیع‌ها
+    hero.badge: رایگان · پرسرعت · میزبانی داخل ایران
+    hero.cta: مشاهده میرورها
+    hero.cta2: راهنمای تنظیم مخازن
+    hero.ctaSetup: تنظیم سریع با یک دستور
+    hero.official: میرور رسمی اوبونتو در ایران
+    hero.officialTip: مشاهده در فهرست میرورهای رسمی اوبونتو
+    hero.sub: میرور هاست باران روی سرورهای قدرتمند داخل ایران میزبانی می‌شود؛ Ubuntu، Debian، Linux Mint، AlmaLinux، Arch، Kali و FreeBSD را بدون محدودیت ترافیک و با کمترین تأخیر دانلود و نصب کنید.
+    hero.title1: کامل ترین و سریع ترین
+    hero.title2: میرور در ایران
+    langBtn: EN — تغییر زبان به انگلیسی
+    langSwitch: English
+    langSwitchTip: نمایش نسخه‌ی انگلیسی این صفحه
+    menu: باز و بستن منو
+    metaDesc: میرور رایگان و پرسرعت هاست باران داخل ایران؛ دانلود Ubuntu، Debian، Linux Mint، AlmaLinux، Arch، Manjaro، FreeBSD، MariaDB، EPEL و Kali بدون محدودیت ترافیک با آپتایم ۹۹٫۹٪.
+    mirrors.autoSynced: میرور {name} — همگام‌سازی و انتشار خودکار
+    mirrors.copyHttps: کپی لینک HTTPS میرور {name}
+    mirrors.copyHttpsMsg: لینک HTTPS کپی شد
+    mirrors.copyHttpsTip: کپی آدرس HTTPS برای تنظیم مخزن
+    mirrors.copyRsync: کپی لینک rsync میرور {name}
+    mirrors.copyRsyncMsg: لینک rsync کپی شد
+    mirrors.copyRsyncTip: کپی لینک rsync برای همگام‌سازی سمت سرور
+    mirrors.count: '{n} میرور'
+    mirrors.emptyD: عبارت دیگری را جست‌وجو کنید یا فیلتر دسته‌بندی را تغییر دهید.
+    mirrors.emptyT: میروری پیدا نشد
+    mirrors.guide: راهنما
+    mirrors.guideTip: راهنمای تنظیم مخزن {name}
+    mirrors.health.broken: خطا در دیسک
+    mirrors.health.disabled: غیرفعال
+    mirrors.health.healthy: سالم
+    mirrors.health.lagging: عقب‌تر از منبع
+    mirrors.health.paused: مکث
+    mirrors.health.stale: محتوای قدیمی
+    mirrors.health.unknown: نامعلوم
+    mirrors.health.unmanaged: بدون پایش
+    mirrors.officialTip: این میرور در فهرست رسمی میرورهای اوبونتو (Launchpad) ثبت شده است
+    mirrors.online: در دسترس
+    mirrors.open: باز کردن
+    mirrors.openTip: مشاهده‌ی فایل‌های {name} در تب جدید
+    mirrors.rel.day: '{n} روز پیش'
+    mirrors.rel.hour: '{n} ساعت پیش'
+    mirrors.rel.min: '{n} دقیقه پیش'
+    mirrors.rel.now: همین حالا
+    mirrors.setup: تنظیم
+    mirrors.setupTip: تنظیم سریع مخزن {name} با اسکریپت امن
+    mirrors.sizeTip: حجم کل میرور روی دیسک
+    mirrors.sub: همه‌ی مخازن روی HTTP/HTTPS و rsync در دسترس‌اند؛ لینک را کپی کنید یا مستقیم وارد پوشه شوید.
+    mirrors.syncTip: آخرین همگام‌سازی موفق
+    mirrors.title: میرورهای موجود
+    mirrors.verified: میرور رسمی اوبونتو در ایران
+    nav.features: چرا میرور هاست باران؟
+    nav.guide: راهنمای استفاده
+    nav.mirrors: میرورها
+    nav.setup: تنظیم سریع
+    nav.status: وضعیت
+    navAria: ناوبری اصلی
+    search.label: جست‌وجو بین میرورها
+    search.ph: جست‌وجو… مثلاً ubuntu یا debian
+    setup.advanced: دستورهای پیشرفته
+    setup.advancedHint: برای بررسی فهرست میرورها، نسخه و راهنمای استفاده، این دستورها را اجرا کنید.
+    setup.arches: 'معماری‌های آزمایش‌شده: {arches}'
+    setup.archesLabel: معماری‌ها
+    setup.auto: قابل تنظیم خودکار
+    setup.autoGroup: تنظیم خودکار مخزن
+    setup.backupNote: پیش از تغییر، backup واقعی ساخته می‌شود و دستور بازگردانی در خروجی نمایش داده می‌شود.
+    setup.checksumFile: فایل checksum
+    setup.checksumLabel: بررسی checksum
+    setup.commandLabel: دانلود، بررسی SHA256 و اجرا
+    setup.copied: دستور تنظیم کپی شد
+    setup.copy: کپی دستور
+    setup.downloadLabel: دانلود اسکریپت
+    setup.dryCommandLabel: پیش‌نمایش بدون تغییر
+    setup.dryCopied: دستور اجرای آزمایشی کپی شد
+    setup.dryHint: بدون نوشتن یا تغییر بسته، دقیقاً نشان می‌دهد چه فایل‌هایی تغییر می‌کنند.
+    setup.dryRun: اجرای آزمایشی
+    setup.guide: راهنمای اختصاصی
+    setup.guideAction: مشاهده راهنما
+    setup.guideGroup: دانلود و راهنمای ویژه
+    setup.manager.apk: apk
+    setup.manager.apt: apt / deb822
+    setup.manager.dnf: dnf / yum
+    setup.manager.pacman: pacman
+    setup.managerLabel: مدیر بسته
+    setup.noAuto: این میرور با اسکریپت شل خودکار تنظیم نمی‌شود؛ راهنمای اختصاصی همان میرور را استفاده کنید.
+    setup.notesTitle: اجرای امن
+    setup.restore: بازگردانی
+    setup.restoreCommandLabel: بازگردانی آخرین اجرا
+    setup.restoreCopied: دستور بازگردانی کپی شد
+    setup.restoreHint: آخرین فایل‌های تغییرکرده را از backup همان اسکریپت برمی‌گرداند.
+    setup.rootNote: اجرای واقعی نیاز به دسترسی root دارد. سیستم، نسخه، معماری و وجود مخزن پیش از هر تغییر بررسی می‌شوند.
+    setup.selectLabel: انتخاب میرور
+    setup.selectPlaceholder: یک میرور انتخاب کنید
+    setup.sub: میرور را انتخاب کنید؛ اسکریپت فقط مخازن قابل‌اتوماتیک را تغییر می‌دهد و پیش از هر نوشتن بررسی و backup انجام می‌دهد.
+    setup.tabSetup: تنظیم
+    setup.tabsAria: حالت‌های تنظیم میرور
+    setup.title: تنظیم سریع میرور
+    setup.verifyNote: از curl | sh استفاده نکنید. اسکریپت را دانلود کنید، SHA256 را بررسی کنید، محتوا را ببینید و سپس اجرا کنید.
+    setup.version: نسخه {version}
+    setup.versionLabel: نسخه اسکریپت
+    setup.view: مشاهده اسکریپت
+    skip: پرش به محتوای اصلی
+    stats.bandwidth: پهنای باند سرور
+    stats.lastSync: آخرین همگام‌سازی
+    stats.mirrors: میرور موجود
+    stats.protocols: پروتکل دسترسی
+    stats.uptime: آپتایم تضمین‌شده
+    stats.volume: حجم کل میرورها
+    statsAria: آمار سرویس
+    status.checked: آخرین بررسی
+    status.health: سلامت
+    status.json: داده‌ی ماشینی (JSON)
+    status.lastSync: آخرین همگام‌سازی
+    status.mirror: میرور
+    status.size: حجم
+    status.strip: تازگی در ۳۰ روز اخیر
+    status.stripTip: هر خانه یک روز است و بدترین وضعیتِ دیده‌شده در آن روز را نشان می‌دهد.
+    status.sub: تازگی هر میرور با مقایسه‌ی فایل‌های فهرست (Release، repomd.xml و …) با منبع اصلی سنجیده می‌شود.
+    status.title: وضعیت میرورها
+    theme.dark: تیره کردن پوسته
+    theme.light: روشن کردن پوسته
+    toast.copied: در کلیپ‌بورد کپی شد
+    toast.fail: کپی ناموفق بود
+mirrors:
+  - id: ubuntu
+    name: Ubuntu
+    categories:
+      - debian
+    logo: assets/logos/ubuntu.svg
+    brand:
+      - '#fdba74'
+      - '#ea580c'
+    official_alias: ir.archive.ubuntu.com
+    desc:
+      en: The most popular desktop/server distro, Debian-based and well-supported
+      fa: محبوب‌ترین توزیع دسکتاپ و سرور بر پایه‌ی Debian با پشتیبانی گسترده
+    setup:
+      mode: auto
+      manager: apt
+      distro: ubuntu
+      arches:
+        - x86_64
+    guide:
+      label: Ubuntu
+      intro:
+        en: Ubuntu uses the apt package manager and, starting with 24.04, moved to the new deb822 format (.sources files); older releases use the classic one-line sources.list. Check your version first (`lsb_release -a`) and apply only the matching block.
+        fa: اوبونتو از مدیر بسته‌ی apt استفاده می‌کند و از نسخه‌ی ۲۴.۰۴ ساختار مخازن به فرمت جدید deb822 (فایل‌های .sources) تغییر کرده است؛ نسخه‌های قدیمی‌تر از فایل یک‌خطی sources.list استفاده می‌کنند. قبل از هر کاری نسخه‌ی خود را با `lsb_release -a` چک کنید و فقط بلوک مربوط به همان نسخه را اعمال کنید.
+      blocks:
+        - ver:
+            en: Ubuntu 24.04 and newer (Noble)
+            fa: اوبونتو ۲۴.۰۴ و جدیدتر (Noble)
+          hint:
+            en: 'In deb822 every field has a clear meaning: URIs is the mirror address, Suites lists the release branches (main, updates, backports, security) and Components selects repo components. The signing key (Signed-By) already ships with Ubuntu.'
+            fa: 'در فرمت deb822 هر فیلد معنای روشنی دارد: URIs آدرس میرور، Suites شاخه‌های نسخه (اصلی، به‌روزرسانی‌ها، backports و امنیتی) و Components اجزای مخزن است. کلید امضا (Signed-By) از قبل روی سیستم هست و نیازی به تنظیم اضافه ندارد.'
+          file: /etc/apt/sources.list.d/ubuntu.sources
+          code: |-
+            Types: deb
+            URIs: {base}/ubuntu/
+            Suites: noble noble-updates noble-backports noble-security
+            Components: main restricted universe multiverse
+            Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+        - ver:
+            en: Ubuntu 22.04 and older (Jammy)
+            fa: اوبونتو ۲۲.۰۴ و قدیمی‌تر (Jammy)
+          hint:
+            en: For 20.04 and older just change the suite name (focal, bionic, …). If another mirror was configured before, remove or comment the old lines so apt does not download from two sources.
+            fa: برای ۲۰.۰۴ و قدیمی‌تر فقط نام سوییت را عوض کنید (focal، bionic، …). اگر قبلاً میرور دیگری تنظیم شده، خطوط قبلی را حذف یا کامنت کنید تا apt از دو منبع تکراری دانلود نکند.
+          file: /etc/apt/sources.list
+          code: |-
+            deb {base}/ubuntu/ jammy main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-updates main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-backports main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-security main restricted universe multiverse
+      note:
+        en: 'Back up first: `sudo cp /etc/apt/sources.list /etc/apt/sources.list.bak`. Then run `sudo apt update` and `sudo apt full-upgrade` for a full upgrade; `apt policy` shows the active mirror. Tip: the official domain ir.archive.ubuntu.com points to this very server, and desktop/server ISOs live under ubuntu-releases. Note: this mirror carries amd64 and i386 only. Ubuntu''s arm64 packages are published in the separate ubuntu-ports archive (ports.ubuntu.com), which is not mirrored here, so keep the default sources on ARM machines.'
+        fa: 'قبل از جایگزینی از فایل پشتیبان بگیرید: `sudo cp /etc/apt/sources.list /etc/apt/sources.list.bak`. بعد از اعمال `sudo apt update` و برای ارتقای کامل `sudo apt full-upgrade` را اجرا کنید؛ میرور فعال را با `apt policy` ببینید. نکته: به‌جای آدرس میرور می‌توانید دامنه‌ی رسمی ir.archive.ubuntu.com را بگذارید — هر دو به همین سرور می‌رسند. ایزوهای دسکتاپ و سرور هم در پوشه‌ی ubuntu-releases هستند. توجه: این میرور فقط معماری‌های amd64 و i386 را دارد؛ بسته‌های arm64 اوبونتو در مخزن جداگانه‌ی ubuntu-ports (ports.ubuntu.com) منتشر می‌شوند که روی این میرور نیست، پس روی سرورهای ARM آدرس مخزن را تغییر ندهید.'
+  - id: ubuntu-releases
+    name: Ubuntu Releases
+    categories:
+      - debian
+      - iso
+    logo: assets/logos/ubuntu.svg
+    brand:
+      - '#fdba74'
+      - '#ea580c'
+    official_alias: ir.releases.ubuntu.com
+    desc:
+      en: Final desktop and server Ubuntu releases as ISO files
+      fa: نسخه‌های نهایی دسکتاپ و سرور اوبونتو به‌صورت ISO
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: Ubuntu ISO
+      kind: iso
+      intro:
+        en: 'This mirror carries the official final-release archive (releases.ubuntu.com): desktop and server ISOs live in per-version folders with SHA256SUMS files beside them for verification. Unlike package repos there is nothing to configure — download, verify the checksum, install.'
+        fa: 'این میرور آرشیو رسمی نسخه‌های نهایی اوبونتو (releases.ubuntu.com) است: ایزوهای دسکتاپ و سرور در پوشه‌های شماره‌نسخه قرار دارند و کنار هر پوشه فایل‌های SHA256SUMS برای تأیید صحت دانلود هست. اینجا برخلاف مخزن بسته‌ها چیزی تنظیم نمی‌شود — فقط دانلود، تأیید checksum و نصب.'
+      blocks:
+        - ver:
+            en: Download a desktop/server ISO (resumable)
+            fa: دانلود ایزو دسکتاپ/سرور (ادامه‌دار)
+          hint:
+            en: -c resumes an interrupted download — essential for multi-gigabyte files. Take the exact filename from the version folder listing; point releases (like 24.04.3) live inside the 24.04 folder.
+            fa: گزینه‌ی -c دانلود قطع‌شده را ادامه می‌دهد — برای فایل‌های چندگیگابایتی ضروری است. نام دقیق را از فهرست پوشه‌ی نسخه بردارید؛ نسخه‌های point release (مثل 24.04.3) داخل پوشه‌ی 24.04 هستند.
+          file: Terminal
+          code: |-
+            wget -c {base}/ubuntu-releases/24.04/ubuntu-24.04.3-desktop-amd64.iso
+            # or the server ISO:
+            wget -c {base}/ubuntu-releases/24.04/ubuntu-24.04.3-live-server-amd64.iso
+        - ver:
+            en: Verify the download
+            fa: تأیید صحت دانلود
+          hint:
+            en: Download the SHA256SUMS file from the same folder next to your ISO and check only your file; --ignore-missing skips the other lines.
+            fa: فایل SHA256SUMS همان پوشه را کنار ایزو دانلود کنید و فقط خط مربوط به فایل خودتان را چک کنید؛ گزینه‌ی --ignore-missing بقیه‌ی خط‌ها را نادیده می‌گیرد.
+          file: Terminal
+          code: |-
+            wget -c {base}/ubuntu-releases/24.04/SHA256SUMS
+            sha256sum -c SHA256SUMS --ignore-missing
+      note:
+        en: Releases 14.04 through 24.04 (and point releases) follow the same pattern; each version folder also has a netboot directory for network installs. For large downloads, .torrent and .zsync files sit beside every ISO. The package repository is separate — see the Ubuntu guide.
+        fa: نسخه‌های ۱۴.۰۴ تا ۲۴.۰۴ (و point releaseها) با همین الگو موجودند؛ پوشه‌ی netboot هر نسخه هم فایل‌های نصب شبکه‌ای دارد. برای دانلود حجیم، فایل‌های .torrent و .zsync کنار هر ایزو سرو می‌شوند. مخزن بسته‌های اوبونتو جداست — راهنمای Ubuntu را ببینید.
+  - id: almalinux
+    name: AlmaLinux
+    categories:
+      - rhel
+    logo: assets/logos/almalinux.svg
+    brand:
+      - '#fbbf24'
+      - '#ea580c'
+    desc:
+      en: A fully RHEL-compatible, community-driven rebuild — free and long-term supported, a dependable choice for servers, hosting and enterprise infrastructure
+      fa: بازسازی کاملاً سازگار با RHEL؛ رایگان، جامعه‌محور و با پشتیبانی بلندمدت — انتخابی مطمئن برای سرورها، هاستینگ و زیرساخت سازمانی
+    setup:
+      mode: auto
+      manager: dnf
+      distro: almalinux
+      arches:
+        - x86_64
+        - aarch64
+    guide:
+      label: AlmaLinux
+      intro:
+        en: AlmaLinux uses dnf/rpm with .repo files under /etc/yum.repos.d/. Each repo defaults to a mirrorlist that auto-selects servers; for consistently fast downloads we disable the mirrorlist and pin the mirror address directly.
+        fa: آلمالینوکس از dnf/rpm استفاده می‌کند و مخازن را در فایل‌های .repo داخل /etc/yum.repos.d/ نگه می‌دارد. هر مخزن به‌طور پیش‌فرض یک mirrorlist دارد که سرورها را خودکار انتخاب می‌کند؛ برای سرعت بیشتر، mirrorlist را غیرفعال و آدرس میرور را مستقیم قرار می‌دهیم.
+      blocks:
+        - ver:
+            en: All versions — quick method (recommended)
+            fa: همه‌ی نسخه‌ها — روش سریع (پیشنهادی)
+          hint:
+            en: This one-liner comments out the mirrorlist, uncomments baseurl and points it at our mirror. Your OS version ($releasever) and architecture are detected automatically, and a .bak backup of the original file is kept.
+            fa: این دستور mirrorlist را کامنت می‌کند، خط baseurl را از کامنت درمی‌آورد و به میرور ما اشاره می‌دهد. نسخه‌ی سیستم‌عامل ($releasever) و معماری خودکار تشخیص داده می‌شوند و از فایل اصلی نسخه‌ی پشتیبان با پسوند .bak ساخته می‌شود.
+          file: Terminal
+          code: |-
+            sudo sed -i.bak -e 's|^mirrorlist=|#mirrorlist=|g' \
+              -e 's|^# baseurl=https://repo.almalinux.org|baseurl={base}/almalinux|g' \
+              /etc/yum.repos.d/almalinux.repo
+        - ver:
+            en: All versions — manual method (if needed)
+            fa: همه‌ی نسخه‌ها — روش دستی (در صورت نیاز)
+          hint:
+            en: Only if the quick method fails. Each repo (BaseOS, AppStream, extras, …) needs its baseurl edited separately — the BaseOS stanza is shown as the template.
+            fa: فقط اگر روش سریع جواب نداد. برای هر مخزن (BaseOS، AppStream، extras و…) باید خط baseurl را جداگانه ویرایش کنید — نمونه‌ی BaseOS نشان داده شده است.
+          file: /etc/yum.repos.d/almalinux.repo
+          code: |-
+            [baseos]
+            name=AlmaLinux $releasever - BaseOS
+            baseurl={base}/almalinux/$releasever/BaseOS/$basearch/os/
+            gpgcheck=1
+            enabled=1
+            gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux
+      note:
+        en: Finish with `sudo dnf clean all && sudo dnf makecache`. To roll back, restore the .bak file. Verify with `dnf repoinfo`. Extra EPEL packages are available on this mirror too (see the EPEL card).
+        fa: در پایان `sudo dnf clean all && sudo dnf makecache` را اجرا کنید. برای بازگشت به حالت اولیه، فایل .bak را برگردانید. صحت مسیرها را با `dnf repoinfo` بررسی کنید. بسته‌های اضافه‌ی EPEL هم روی همین میرور موجودند (کارت EPEL را ببینید).
+  - id: cloudlinux
+    name: CloudLinux OS
+    categories:
+      - rhel
+    logo: assets/logos/cloudlinux.svg
+    brand:
+      - '#60a5fa'
+      - '#1d4ed8'
+    desc:
+      en: Hosting-hardened OS with resource isolation (LVE) and CageFS
+      fa: سیستم‌عامل تخصصی هاستینگ با ایزوله‌سازی منابع (LVE) و CageFS
+    setup:
+      mode: auto
+      manager: dnf
+      distro: cloudlinux
+      arches:
+        - x86_64
+    guide:
+      label: CloudLinux
+      intro:
+        en: CloudLinux serves its repos in a RHEL-style BaseOS/AppStream layout; registration and licensing stay official (cldeploy). This guide only redirects package downloads to our mirror — to convert CentOS/Alma to CloudLinux, complete the official registration first.
+        fa: کلادلینوکس مخازن خود را با ساختار BaseOS/AppStream (مانند RHEL) سرو می‌کند و ثبت‌نام/لایسنس آن رسمی است (cldeploy). این راهنما فقط جهت دانلود بسته‌ها را به میرور ما تغییر می‌دهد؛ برای تبدیل CentOS/Alma به CloudLinux ابتدا ثبت‌نام رسمی را انجام دهید.
+      blocks:
+        - ver:
+            en: All versions — quick method (recommended)
+            fa: همه‌ی نسخه‌ها — روش سریع (پیشنهادی)
+          hint:
+            en: This comments out mirrorlist lines and rewrites repo.cloudlinux.com to our mirror; $releasever and $basearch substitute automatically and a .bak backup is kept.
+            fa: این دستور mirrorlist را کامنت و آدرس repo.cloudlinux.com را به میرور ما تبدیل می‌کند؛ $releasever و $basearch خودکار جایگزین می‌شوند و بکاپ .bak می‌ماند.
+          file: Terminal
+          code: |-
+            sudo sed -i.bak -e 's|^mirrorlist=|#mirrorlist=|g' \
+              -e 's|https://repo.cloudlinux.com/cloudlinux|{base}/cloudlinux|g' \
+              /etc/yum.repos.d/cloudlinux*.repo
+        - ver:
+            en: Manual method — BaseOS sample
+            fa: روش دستی — نمونه‌ی BaseOS
+          hint:
+            en: Repeat the same pattern for each stanza (BaseOS, AppStream, updates, …). On registered systems the signing key is already installed by cloudlinux-release.
+            fa: برای هر بخش (BaseOS، AppStream، updates و…) همین الگو را تکرار کنید. کلید امضا روی سیستم‌های ثبت‌شده از بسته‌ی cloudlinux-release نصب شده است.
+          file: /etc/yum.repos.d/cloudlinux.repo
+          code: |-
+            [baseos]
+            name=CloudLinux $releasever - BaseOS
+            baseurl={base}/cloudlinux/$releasever/BaseOS/$basearch/os/
+            gpgcheck=1
+            enabled=1
+            gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CloudLinux
+      note:
+        en: After the change run `sudo dnf clean all && sudo dnf makecache`. Releases 6 through 10 are mirrored (including ELS branches). Installation images live in each release’s iso folder. The next-generation repos (SWNG) have their own card.
+        fa: بعد از تغییر `sudo dnf clean all && sudo dnf makecache`. نسخه‌های ۶ تا ۱۰ در میرور موجودند (شامل شاخه‌های ELS). ایمیج‌های نصب هم در پوشه‌ی iso هر نسخه هستند. مخازن نسل جدید (SWNG) کارت جداگانه دارند.
+  - id: cloudlinux-swng
+    name: CloudLinux SWNG
+    categories:
+      - rhel
+    logo: assets/logos/cloudlinux.svg
+    brand:
+      - '#60a5fa'
+      - '#1d4ed8'
+    desc:
+      en: Next-generation CloudLinux repositories (9/10 series) — security updates and base packages
+      fa: مخازن نسل جدید CloudLinux (سری ۹/۱۰) — به‌روزرسانی‌های امنیتی و بسته‌های پایه
+    setup:
+      mode: auto
+      manager: dnf
+      distro: cloudlinux-swng
+      arches:
+        - x86_64
+    guide:
+      label: CloudLinux SWNG
+      intro:
+        en: 'SWNG is CloudLinux’s next-generation repository for the 8/9/10 series: base packages and security updates in a simple Packages/repodata layout. It complements the main repos rather than replacing them; packages are signed with the same official CloudLinux key.'
+        fa: 'SWNG مخازن نسل جدید CloudLinux برای سری‌های ۸/۹/۱۰ است: بسته‌های پایه و به‌روزرسانی‌های امنیتی با ساختار ساده‌ی Packages/repodata. این مخزن مکمل مخازن اصلی است، نه جایگزین آن‌ها؛ بسته‌ها با همان کلید رسمی CloudLinux امضا می‌شوند.'
+      blocks:
+        - ver:
+            en: Series 8/9/10 — add the repo
+            fa: سری ۸/۹/۱۰ — افزودن مخزن
+          hint:
+            en: Create a new repo file; $releasever is your system’s series number. This repo has no basearch level — the path ends at the series root.
+            fa: فایل repo جدید بسازید؛ $releasever شماره‌ی سری سیستم شماست. ساختار این مخزن سطح basearch ندارد و مسیر مستقیم به ریشه‌ی سری ختم می‌شود.
+          file: /etc/yum.repos.d/cloudlinux-swng.repo
+          code: |-
+            [cloudlinux-swng]
+            name=CloudLinux SWNG $releasever
+            baseurl={base}/cloudlinux-swng/$releasever/
+            enabled=1
+            gpgcheck=1
+            gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CloudLinux
+        - ver:
+            en: Refresh and verify
+            fa: به‌روزرسانی و بررسی
+          hint:
+            en: After creating the file, refresh the dnf cache and confirm the repo is enabled and its packages are visible.
+            fa: بعد از ساخت فایل، کش dnf را نوسازی کنید و مطمئن شوید مخزن فعال است و بسته‌هایش دیده می‌شوند.
+          file: Terminal
+          code: |-
+            sudo dnf clean all && sudo dnf makecache
+            sudo dnf repoinfo cloudlinux-swng
+      note:
+        en: The 8-next and 9-next branches carry staging packages for the next series; keep 8/9/10 for production. The sbom folder beside each series lists package software bills of materials.
+        fa: شاخه‌های 8-next و 9-next بسته‌های آزمایشیِ سری بعد دارند؛ برای تولید همان ۸/۹/۱۰ را نگه دارید. پوشه‌ی sbom کنار هر سری فهرست مواد نرم‌افزاری بسته‌هاست.
+  - id: epel
+    name: EPEL
+    categories:
+      - rhel
+    logo: assets/logos/fedora.svg
+    brand:
+      - '#93c5fd'
+      - '#1d4ed8'
+    desc:
+      en: High-quality extra packages for RHEL/Alma/Rocky by the Fedora project
+      fa: بسته‌های اضافه‌ی باکیفیت برای RHEL/Alma/Rocky از پروژه‌ی Fedora
+    setup:
+      mode: auto
+      manager: dnf
+      distro: epel
+      arches:
+        - x86_64
+        - aarch64
+    guide:
+      label: EPEL
+      intro:
+        en: EPEL (Extra Packages for Enterprise Linux) is the Fedora project’s official repository for RHEL and compatible systems such as AlmaLinux and Rocky; it provides packages missing from the base repos. This guide covers installing epel-release and pointing it at our mirror.
+        fa: EPEL (بسته‌های اضافه برای لینوکس‌های سازمانی) مخزن رسمی پروژه‌ی Fedora برای RHEL و سازگارهای آن مثل آلمالینوکس و راکی است؛ بسته‌هایی را فراهم می‌کند که در مخازن اصلی نیستند. این راهنما برای سیستم‌هایی است که بسته‌ی epel-release را دارند یا تازه نصب می‌کنند.
+      blocks:
+        - ver:
+            en: Step 1 — install the repo (if missing)
+            fa: قدم اول — نصب مخزن (اگر ندارید)
+          hint:
+            en: The package installs from the AlmaLinux/Rocky extras repo and creates the epel.repo files and signing key on your system.
+            fa: این بسته از مخزن extras آلمالینوکس/راکِی نصب می‌شود و فایل‌های epel.repo و کلید امضا را روی سیستم شما می‌سازد.
+          file: Terminal
+          code: sudo dnf install epel-release
+        - ver:
+            en: Switch to the Hostbaran mirror — quick method (recommended)
+            fa: تغییر به میرور هاست باران — روش سریع (پیشنهادی)
+          hint:
+            en: This disables the metalink and rewrites the fedoraproject URLs to our mirror; all three stanzas (main, debuginfo and source) are fixed at once and a .bak backup is kept. Version ($releasever) and architecture are detected automatically.
+            fa: این دستور metalink را غیرفعال می‌کند و آدرس‌های fedoraproject را به میرور ما تغییر می‌دهد؛ هر سه بخش (اصلی، debuginfo و source) با هم اصلاح می‌شوند و از فایل اصلی بکاپ .bak گرفته می‌شود. نسخه ($releasever) و معماری خودکار تشخیص داده می‌شوند.
+          file: Terminal
+          code: |-
+            sudo sed -i.bak -e 's|^metalink=|#metalink=|g' \
+              -e 's|^#\?\s*baseurl=https://download.fedoraproject.org/pub/epel|baseurl={base}/epel|g' \
+              /etc/yum.repos.d/epel.repo
+        - ver:
+            en: Manual method (if needed)
+            fa: روش دستی (در صورت نیاز)
+          hint:
+            en: A full sample of the main stanza; repeat the same pattern for the debuginfo/source stanzas if you need them. Signing keys for every release are also available from the mirror root.
+            fa: نمونه‌ی کامل بخش اصلی؛ اگر debuginfo یا source هم لازم دارید، همین الگو را برای آن بخش‌ها تکرار کنید. کلید امضای همه‌ی نسخه‌ها از ریشه‌ی میرور هم قابل دریافت است.
+          file: /etc/yum.repos.d/epel.repo
+          code: |-
+            [epel]
+            name=Extra Packages for Enterprise Linux $releasever - $basearch
+            baseurl={base}/epel/$releasever/Everything/$basearch/
+            enabled=1
+            gpgcheck=1
+            gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-$releasever
+      note:
+        en: Finish with `sudo dnf clean all && sudo dnf makecache`. Releases 5 through 10 are mirrored (9 and 10 for AlmaLinux/Rocky 9 and 10). Signing keys for every release (RPM-GPG-KEY-EPEL-*) and the epel-release packages live at the mirror root.
+        fa: در پایان `sudo dnf clean all && sudo dnf makecache` را اجرا کنید. نسخه‌های ۵ تا ۱۰ در میرور موجودند (نسخه‌های ۹ و ۱۰ برای آلمالینوکس/راکِی ۹ و ۱۰). کلیدهای امضای همه‌ی نسخه‌ها (RPM-GPG-KEY-EPEL-*) و بسته‌های epel-release هم در ریشه‌ی میرور هستند.
+  - id: debian
+    name: Debian
+    categories:
+      - debian
+    logo: assets/logos/debian.svg
+    brand:
+      - '#f472b6'
+      - '#be185d'
+    desc:
+      en: The foundation of most distros; legendary stability and security
+      fa: پایه‌ی اکثر توزیع‌های لینوکس؛ به‌روزترین پایداری و امنیت
+    setup:
+      mode: auto
+      manager: apt
+      distro: debian
+      arches:
+        - x86_64
+        - aarch64
+    guide:
+      label: Debian
+      intro:
+        en: 'Debian shares Ubuntu’s apt with the same two formats: deb822 from Debian 13 (Trixie) onward, one-line before that. The key difference is the security archive: it lives at a separate debian-security URL and must be configured to receive security patches.'
+        fa: 'دبیان همان apt اوبونتو را با دو فرمت مشترک دارد: از دبیان ۱۳ (Trixie) فرمت deb822 و قبل از آن فرمت یک‌خطی. نکته‌ی مهم دبیان این است که مخزن امنیتی در آدرس جداگانه‌ای (debian-security) سرو می‌شود و حتماً باید تنظیم شود تا وصله‌های امنیتی دریافت شوند.'
+      blocks:
+        - ver:
+            en: Debian 13 (Trixie) and newer
+            fa: دبیان ۱۳ (Trixie) و جدیدتر
+          hint:
+            en: 'Keep both stanzas: the first is the main archive, the second the security archive. Dropping the security stanza means missing security patches — note its suite is named trixie-security.'
+            fa: 'هر دو بخش را با هم نگه دارید: بخش اول مخزن اصلی و بخش دوم مخزن امنیتی است. حذف بخش امنیتی یعنی از دست دادن وصله‌های امنیتی — سوییت آن به شکل trixie-security است.'
+          file: /etc/apt/sources.list.d/debian.sources
+          code: |-
+            Types: deb
+            URIs: {base}/debian/
+            Suites: trixie trixie-updates trixie-backports
+            Components: main contrib non-free non-free-firmware
+            Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+            Types: deb
+            URIs: {base}/debian-security/
+            Suites: trixie-security
+            Components: main contrib non-free non-free-firmware
+            Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+        - ver:
+            en: Debian 12 (Bookworm) and older
+            fa: دبیان ۱۲ (Bookworm) و قدیمی‌تر
+          hint:
+            en: For Debian 11 and older just change the suite name (bullseye, buster, …). Note the security line points to /debian-security/, not /debian/ — mixing these up is the most common Debian mistake.
+            fa: برای دبیان ۱۱ و قدیمی‌تر فقط نام سوییت را عوض کنید (bullseye، buster، …). دقت کنید خط امنیتی به /debian-security/ اشاره می‌کند نه /debian/ — این تفاوت رایج‌ترین اشتباه تنظیم مخزن دبیان است.
+          file: /etc/apt/sources.list
+          code: |-
+            deb {base}/debian/ bookworm main contrib non-free non-free-firmware
+            deb {base}/debian/ bookworm-updates main contrib non-free non-free-firmware
+            deb {base}/debian/ bookworm-backports main contrib non-free non-free-firmware
+            deb {base}/debian-security/ bookworm-security main contrib non-free non-free-firmware
+      note:
+        en: Back up before changing, then run `sudo apt update && sudo apt upgrade`. If you need a specific package version, browse snapshot.debian.org. Installation ISOs (netinst and live) live under /debian-cd/.
+        fa: قبل از تغییر بکاپ بگیرید، بعد `sudo apt update && sudo apt upgrade`. اگر به نسخه‌ی خاصی از یک بسته نیاز دارید، آرشیو snapshot.debian.org را ببینید. ایزوهای نصب (netinst و live) در پوشه‌ی /debian-cd/ هستند.
+  - id: debian-security
+    name: Debian Security
+    categories:
+      - debian
+      - security
+    logo: assets/logos/debian.svg
+    brand:
+      - '#f472b6'
+      - '#be185d'
+    desc:
+      en: The Debian security updates archive — used by the Debian guide
+      fa: آرشیو به‌روزرسانی‌های امنیتی دبیان — مورد استفاده در راهنمای دبیان
+    setup:
+      mode: auto
+      manager: apt
+      distro: debian-security
+      arches:
+        - x86_64
+        - aarch64
+    guide:
+      label: Debian Security
+      intro:
+        en: This folder is only the Debian security-patch archive (debian-security on the official servers). The main package archive is separate (/debian/); a healthy system uses both together. If you already applied the full Debian guide, security is configured — this card is for standalone setup or troubleshooting.
+        fa: این پوشه فقط آرشیو وصله‌های امنیتی دبیان است (debian-security روی سرورهای رسمی). مخزن اصلی بسته‌ها جداست (/debian/)؛ یک سیستم سالم هر دو را با هم دارد. اگر راهنمای Debian را کامل اعمال کرده‌اید، بخش امنیتی از قبل تنظیم شده و این کارت فقط برای تنظیم مستقل یا عیب‌یابی است.
+      blocks:
+        - ver:
+            en: Debian 13 (Trixie) and newer — deb822
+            fa: دبیان ۱۳ (Trixie) و جدیدتر — deb822
+          hint:
+            en: The security suite carries the -security suffix and its path is /debian-security/, not /debian/. Mixing these up is the most common reason for missing security patches.
+            fa: سوییت امنیتی پسوند -security دارد و مسیر آن /debian-security/ است، نه /debian/. این اشتباه رایج‌ترین دلیل نگرفتن وصله‌های امنیتی است.
+          file: /etc/apt/sources.list.d/debian-security.sources
+          code: |-
+            Types: deb
+            URIs: {base}/debian-security/
+            Suites: trixie-security
+            Components: main contrib non-free non-free-firmware
+            Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+        - ver:
+            en: Debian 12 and older — one-line
+            fa: دبیان ۱۲ و قدیمی‌تر — یک‌خطی
+          hint:
+            en: For bullseye/buster just change the suite name. Keep this line alongside the main archive lines, not instead of them.
+            fa: برای bullseye/buster فقط نام سوییت را عوض کنید. این خط را کنار خطوط مخزن اصلی نگه دارید، نه به‌جای آن‌ها.
+          file: /etc/apt/sources.list
+          code: deb {base}/debian-security/ bookworm-security main contrib non-free non-free-firmware
+      note:
+        en: Then run `sudo apt update`; `apt policy` shows which mirror serves the patches. Security updates publish several times a day and our mirror syncs on a regular schedule.
+        fa: بعد از اعمال `sudo apt update`؛ با `apt policy` ببینید وصله‌ها از کدام میرور می‌آیند. به‌روزرسانی‌های امنیتی چند بار در روز منتشر می‌شوند و میرور ما به‌طور منظم همگام می‌شود.
+  - id: debian-cd
+    name: Debian CD
+    categories:
+      - debian
+      - iso
+    logo: assets/logos/debian.svg
+    brand:
+      - '#f472b6'
+      - '#be185d'
+    desc:
+      en: Debian installation ISOs (netinst/DVD) and live images
+      fa: ایزوهای نصب دبیان (netinst/DVD) و نسخه‌های live
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: Debian ISO
+      kind: iso
+      intro:
+        en: 'Debian installation ISOs live in versioned folders plus current symlinks: current always points at the latest stable release. netinst is the minimal/network installer, DVD the full offline one; live images run without installing.'
+        fa: 'ایزوهای نصب دبیان در پوشه‌های نسخه‌دار و پیوندهای current نگهداری می‌شوند: current همیشه به تازه‌ترین نسخه‌ی پایدار اشاره می‌کند. netinst برای نصب شبکه‌ای/مینیمال است و DVD برای نصب کامل آفلاین؛ نسخه‌های live هم برای اجرای بدون نصب موجودند.'
+      blocks:
+        - ver:
+            en: Download the stable netinst (amd64)
+            fa: دانلود netinst پایدار (amd64)
+          hint:
+            en: The versioned path (like 13.7.0) keeps the filename stable; if you always want the newest, use current/amd64/iso-cd/ and take the name from its listing.
+            fa: مسیر نسخه‌دار (مثل 13.7.0) نام فایل را ثابت نگه می‌دارد؛ اگر همیشه تازه‌ترین را می‌خواهید از current/amd64/iso-cd/ استفاده کنید و نام را از فهرست آن بردارید.
+          file: Terminal
+          code: wget -c {base}/debian-cd/13.7.0/amd64/iso-cd/debian-13.7.0-amd64-netinst.iso
+        - ver:
+            en: Verify + live images
+            fa: تأیید صحت + نسخه‌های live
+          hint:
+            en: SHA256SUMS sits in the same folder. Live images (ready-made desktops) live under current-live for the same architecture.
+            fa: SHA256SUMS کنار همان پوشه است. ایمیج‌های live (دسکتاپ‌های آماده) در current-live همان معماری هستند.
+          file: Terminal
+          code: |-
+            wget -c {base}/debian-cd/13.7.0/amd64/iso-cd/SHA256SUMS
+            sha256sum -c SHA256SUMS --ignore-missing
+      note:
+        en: Other architectures (arm64, i386, …) follow the same pattern beside amd64. The ls-lR.gz file at the root lists the whole tree. After installing, configure the package repo with the Debian guide.
+        fa: معماری‌های دیگر (arm64، i386 و…) با همین الگو کنار amd64 هستند. فایل ls-lR.gz ریشه فهرست کامل درخت است. بعد از نصب، مخزن بسته‌ها را با راهنمای Debian تنظیم کنید.
+  - id: linuxmint
+    name: Linux Mint
+    categories:
+      - debian
+    logo: assets/logos/linuxmint.svg
+    brand:
+      - '#9adf62'
+      - '#3f9e23'
+    desc:
+      en: Linux Mint package repository; the friendly, complete Ubuntu-based desktop
+      fa: مخزن پکیج لینوکس مینت؛ دسکتاپی کاربرپسند و کامل بر پایه‌ی اوبونتو
+    setup:
+      mode: auto
+      manager: apt
+      distro: linuxmint
+      arches:
+        - x86_64
+    guide:
+      label: Linux Mint
+      intro:
+        en: 'Mint repositories have two parts: Mint’s own repo and the base repo — Ubuntu (or Debian, on LMDE). The official-package-repositories.list file holds both; replace all of its lines together (Mint, plus the base release, updates, backports and security pockets) — dropping the security line silently stops security updates.'
+        fa: 'مخازن مینت دو بخش دارند: مخزن خود مینت و مخزن پایه که اوبونتو است (یا در LMDE، دبیان). فایل official-package-repositories.list هر دو را نگه می‌دارد؛ همه‌ی خطوط آن (مینت، و برای پایه: اصلی، updates، backports و security) را با هم جایگزین کنید — حذف خط security یعنی قطع به‌روزرسانی‌های امنیتی.'
+      blocks:
+        - ver:
+            en: Mint 22.x (Wilma, Xia, Zara, …) — Ubuntu 24.04 base
+            fa: مینت ۲۲.x (Wilma، Xia، Zara، …) — پایه‌ی اوبونتو ۲۴.۰۴
+          hint:
+            en: Read your Mint codename with `grep VERSION_CODENAME /etc/os-release` and use it instead of wilma (22 Wilma, 22.1 Xia, 22.2 Zara); the base stays noble for every 22.x. Keep all four Ubuntu lines (release, updates, backports, security) so security updates keep flowing.
+            fa: نام نسخه‌ی مینت را با `grep VERSION_CODENAME /etc/os-release` ببینید و به‌جای wilma بگذارید (۲۲ Wilma، ۲۲.۱ Xia، ۲۲.۲ Zara)؛ مخزن پایه برای همه‌ی ۲۲.x همان noble است. چهار خط اوبونتو (اصلی، updates، backports و security) را با هم نگه دارید تا به‌روزرسانی‌های امنیتی قطع نشود.
+          file: /etc/apt/sources.list.d/official-package-repositories.list
+          code: |-
+            deb {base}/linuxmint/ wilma main upstream import backport
+            deb {base}/ubuntu/ noble main restricted universe multiverse
+            deb {base}/ubuntu/ noble-updates main restricted universe multiverse
+            deb {base}/ubuntu/ noble-backports main restricted universe multiverse
+            deb {base}/ubuntu/ noble-security main restricted universe multiverse
+        - ver:
+            en: Mint 21.x (Vanessa, Vera, Victoria, Virginia) — Ubuntu 22.04 base
+            fa: مینت ۲۱.x (Vanessa، Vera، Victoria، Virginia) — پایه‌ی اوبونتو ۲۲.۰۴
+          hint:
+            en: 21 Vanessa, 21.1 Vera, 21.2 Victoria and 21.3 Virginia all sit on jammy; put your own codename instead of virginia. Mint 20 uses focal as the base.
+            fa: ۲۱ Vanessa، ۲۱.۱ Vera، ۲۱.۲ Victoria و ۲۱.۳ Virginia همگی روی jammy هستند؛ نام نسخه‌ی خودتان را به‌جای virginia بگذارید. برای مینت ۲۰ پایه focal است.
+          file: /etc/apt/sources.list.d/official-package-repositories.list
+          code: |-
+            deb {base}/linuxmint/ virginia main upstream import backport
+            deb {base}/ubuntu/ jammy main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-updates main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-backports main restricted universe multiverse
+            deb {base}/ubuntu/ jammy-security main restricted universe multiverse
+        - ver:
+            en: LMDE 6 (Faye) — Debian 12 base
+            fa: LMDE 6 (Faye) — بر پایه‌ی دبیان ۱۲
+          hint:
+            en: 'LMDE builds directly on Debian bookworm: take the base from /debian/ and security updates from /debian-security/, and keep the updates and backports lines.'
+            fa: LMDE مستقیماً روی دبیان bookworm است؛ مخزن پایه را از /debian/ و به‌روزرسانی‌های امنیتی را از /debian-security/ بگیرید و خطوط updates و backports را حذف نکنید.
+          file: /etc/apt/sources.list.d/official-package-repositories.list
+          code: |-
+            deb {base}/linuxmint/ faye main upstream import backport
+            deb {base}/debian/ bookworm main contrib non-free non-free-firmware
+            deb {base}/debian/ bookworm-updates main contrib non-free non-free-firmware
+            deb {base}/debian/ bookworm-backports main contrib non-free non-free-firmware
+            deb {base}/debian-security/ bookworm-security main contrib non-free non-free-firmware
+      note:
+        en: Then run `sudo apt update`. You may drop the upstream2 (Canonical) line — it only serves a handful of proprietary packages. ISOs for every release, plus betas and HWE builds with newer kernels, live under /linuxmint-iso/ (see the stable, testing and hwe folders).
+        fa: بعد از اعمال `sudo apt update` را بزنید. اگر فایل خط upstream2 (مخزن Canonical) داشتید می‌توانید حذفش کنید — فقط برای معدودی بسته‌ی اختصاصی لازم است. ایزوهای همه‌ی نسخه‌ها، بتاها و نسخه‌های HWE با کرنل جدیدتر در پوشه‌ی /linuxmint-iso/ (بخش stable، testing و hwe) هستند.
+  - id: linuxmint-iso
+    name: Linux Mint (ISO)
+    categories:
+      - debian
+      - iso
+    logo: assets/logos/linuxmint.svg
+    brand:
+      - '#9adf62'
+      - '#3f9e23'
+    desc:
+      en: Linux Mint & LMDE installation ISOs (stable, beta and HWE builds)
+      fa: ایزوهای نصب لینوکس مینت و LMDE (نسخه‌های پایدار، بتا و HWE)
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: Mint ISO
+      kind: iso
+      intro:
+        en: 'Mint ISOs ship in four branches: stable (final releases), testing (betas), hwe (stable builds with newer kernels for fresh hardware) and debian (LMDE). Each version folder holds the Cinnamon/MATE/Xfce desktops plus checksum files.'
+        fa: 'ایزوهای مینت در چهار شاخه سرو می‌شوند: stable (نسخه‌های نهایی)، testing (بتاها)، hwe (نسخه‌های پایدار با کرنل جدیدتر برای سخت‌افزار تازه) و debian (LMDE). هر پوشه‌ی نسخه سه دسکتاپ Cinnamon/MATE/Xfce و فایل‌های checksum دارد.'
+      blocks:
+        - ver:
+            en: Download the stable release (Cinnamon)
+            fa: دانلود نسخه‌ی پایدار (Cinnamon)
+          hint:
+            en: sha256sum.txt in the same folder is the verification reference. For MATE/Xfce swap the filename part; for LMDE use the debian branch.
+            fa: sha256sum.txt همان پوشه مرجع تأیید است. برای MATE/Xfce فقط بخش نام فایل را عوض کنید؛ برای LMDE به شاخه‌ی debian بروید.
+          file: Terminal
+          code: |-
+            wget -c {base}/linuxmint-iso/stable/22.3/linuxmint-22.3-cinnamon-64bit.iso
+            wget -c {base}/linuxmint-iso/stable/22.3/sha256sum.txt
+        - ver:
+            en: Verify integrity
+            fa: تأیید صحت
+          hint:
+            en: The output must say OK for your file; --ignore-missing skips the other ISO lines.
+            fa: خروجی باید برای فایل دانلودی OK بدهد؛ --ignore-missing خط‌های ایزوهای دیگر را رد می‌کند.
+          file: Terminal
+          code: sha256sum -c sha256sum.txt --ignore-missing
+      note:
+        en: Releases 22 through 22.3 are in stable; betas in testing and HWE images in hwe follow the same layout. The package repository is separate — see the Linux Mint guide.
+        fa: نسخه‌های ۲۲ تا ۲۲.۳ در stable هستند؛ بتاها در testing و ایمیج‌های HWE در hwe با همان ساختار. مخزن بسته‌های مینت جداست — راهنمای Linux Mint را ببینید.
+  - id: raspbian
+    name: Raspbian
+    categories:
+      - debian
+    logo: assets/logos/raspbian.svg
+    brand:
+      - '#f26d8d'
+      - '#b3123f'
+    desc:
+      en: The independent Debian rebuild compiled for Raspberry Pi (ARM) hardware
+      fa: بازسازی مستقل دبیان، کامپایل‌شده برای سخت‌افزار رزبری‌پای (ARM)
+    setup:
+      mode: auto
+      manager: apt
+      distro: raspbian
+      arches:
+        - armhf
+        - aarch64
+    guide:
+      label: Raspbian
+      intro:
+        en: Raspbian is an independent Debian rebuild compiled for Raspberry Pi hardware; it uses apt with a Debian-style repository layout served under raspbian/raspbian. The same configuration works on both 32-bit and 64-bit installs. (The official Raspberry Pi OS is a separate mirror, not this one.)
+        fa: رسپین یک بازسازی مستقل از دبیان است که مخصوص سخت‌افزار رزبری‌پای کامپایل شده و از apt با ساختار مخزنِ دبیان استفاده می‌کند؛ مخزن آن در مسیر raspbian/raspbian سرو می‌شود. همین تنظیم برای هر دو نسخه‌ی ۳۲ و ۶۴ بیتی کار می‌کند. (سیستم‌عامل رسمی Raspberry Pi OS میرورِ جداگانه‌ای دارد و با این میرور یکی نیست.)
+      blocks:
+        - ver:
+            en: Raspbian 12 (Bookworm)
+            fa: رسپین ۱۲ (Bookworm)
+          hint:
+            en: The rpi component carries Raspberry-Pi-specific packages (firmware, config tools, …) and must not be dropped.
+            fa: کامپوننت rpi شامل بسته‌های اختصاصی رزبری‌پای (فرمور، ابزارهای پیکربندی و…) است و نباید حذف شود.
+          file: /etc/apt/sources.list
+          code: deb {base}/raspbian/raspbian/ bookworm main contrib non-free rpi
+        - ver:
+            en: Raspbian 13 (Trixie)
+            fa: رسپین ۱۳ (Trixie)
+          hint:
+            en: The newer base; if unsure which one you run, check `cat /etc/os-release`.
+            fa: نسخه‌ی جدیدتر؛ اگر تازه نصب کرده‌اید و مطمئن نیستید، با `cat /etc/os-release` نسخه‌ی پایه را ببینید.
+          file: /etc/apt/sources.list
+          code: deb {base}/raspbian/raspbian/ trixie main contrib non-free rpi
+      note:
+        en: 'You can use the stable suite alias instead of a codename so your setup follows the current release automatically. After the change: `sudo apt update && sudo apt full-upgrade`.'
+        fa: 'به‌جای نام نسخه می‌توانید از سوییت stable استفاده کنید تا با ارتقای نسخه‌ی اصلی، تنظیم شما خودکار دنبال کند. بعد از تغییر: `sudo apt update && sudo apt full-upgrade`.'
+  - id: kali
+    name: Kali Linux
+    categories:
+      - debian
+      - security
+    logo: assets/logos/kalilinux.svg
+    brand:
+      - '#818cf8'
+      - '#3730a3'
+    desc:
+      en: Penetration-testing distro ships with hundreds of security tools
+      fa: توزیع تخصصی تست نفوذ و امنیت با صدها ابزار آماده
+    setup:
+      mode: auto
+      manager: apt
+      distro: kali
+      arches:
+        - x86_64
+        - aarch64
+        - armhf
+    guide:
+      label: Kali Linux
+      intro:
+        en: 'Kali is rolling-release: every user — regardless of install date — pulls from the single kali-rolling repository; there are no per-version suites. Packages update several times a day.'
+        fa: 'کالی رولینگ‌ریلیز است: همه‌ی کاربران — صرف‌نظر از زمان نصب — از یک مخزن واحد kali-rolling استفاده می‌کنند و سوییت جداگانه‌ای بر اساس نسخه وجود ندارد. بسته‌ها چند بار در روز به‌روزرسانی می‌شوند.'
+      blocks:
+        - ver:
+            en: All versions (rolling)
+            fa: همه‌ی نسخه‌ها (Rolling)
+          hint:
+            en: Remove or comment any other repo line in the file. Add the matching deb-src line too if you need source packages for compiling tools.
+            fa: اگر خط مخزن دیگری در فایل هست، حذف یا کامنتش کنید. برای بسته‌های سورس (مثلاً برای کامپایل ابزارها) می‌توانید خط deb-src مشابه را هم اضافه کنید.
+          file: /etc/apt/sources.list
+          code: deb {base}/kali/ kali-rolling main contrib non-free non-free-firmware
+      note:
+        en: Then run `sudo apt update` followed by `sudo apt full-upgrade` to fully sync. Weekly installer ISOs, ARM/VM images and pre-built images live under /kali-images/.
+        fa: بعد از اعمال `sudo apt update` و سپس `sudo apt full-upgrade` برای همگام‌سازی کامل. ایزوهای نصب هفتگی، ایمیج‌های ARM و VM و نسخه‌های ازپیش‌آماده در پوشه‌ی /kali-images/ هستند.
+  - id: kali-images
+    name: Kali Linux (Images)
+    categories:
+      - debian
+      - security
+      - iso
+    logo: assets/logos/kalilinux.svg
+    brand:
+      - '#818cf8'
+      - '#3730a3'
+    desc:
+      en: Kali Linux installation ISOs and pre-built images
+      fa: فایل‌های ISO نصب و ایمیج‌های ازپیش‌آماده‌ی Kali Linux
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: Kali Images
+      kind: iso
+      intro:
+        en: 'This mirror hosts the official Kali image archive: installer and netinst ISOs, VM images (VMware/VirtualBox/Hyper-V), ARM builds and weekly snapshots. Every version folder includes SHA256SUMS and torrents.'
+        fa: 'این میرور آرشیو رسمی ایمیج‌های Kali است: ایزوهای installer و netinst، ایمیج‌های VM (VMware/VirtualBox/Hyper-V)، ARM و نسخه‌های هفتگی. هر پوشه‌ی نسخه فایل‌های SHA256SUMS و تورنت دارد.'
+      blocks:
+        - ver:
+            en: Download the installer ISO (amd64)
+            fa: دانلود ایزو نصب (amd64)
+          hint:
+            en: installer is the full installation ISO; netinst is lighter and fetches the rest from the network. The current folder always points at the newest release.
+            fa: installer ایزو کامل نصب است؛ netinst سبک‌تر است و بقیه را از شبکه می‌گیرد. پوشه‌ی current همیشه به تازه‌ترین نسخه اشاره می‌کند.
+          file: Terminal
+          code: wget -c {base}/kali-images/kali-2026.3/kali-linux-2026.3-installer-amd64.iso
+        - ver:
+            en: Verify integrity
+            fa: تأیید صحت
+          hint:
+            en: Kali ships both SHA256SUMS and SHA1SUMS; to verify the checksum file’s signature use SHA256SUMS.gpg with the official Kali key.
+            fa: Kali هم SHA256SUMS دارد و هم SHA1SUMS؛ برای تأیید امضای فایل checksum از SHA256SUMS.gpg و کلید رسمی Kali استفاده کنید.
+          file: Terminal
+          code: |-
+            wget -c {base}/kali-images/kali-2026.3/SHA256SUMS
+            sha256sum -c SHA256SUMS --ignore-missing
+      note:
+        en: VM images are .7z-compressed (extract with 7z x). Weekly builds live in kali-weekly and are for testing, not production. Configure the package repo with the Kali Linux guide.
+        fa: ایمیج‌های VM با پسوند .7z فشرده شده‌اند (با 7z x باز کنید). نسخه‌های هفتگی در kali-weekly هستند و برای آزمایش‌اند، نه تولید. مخزن بسته‌ها را با راهنمای Kali Linux تنظیم کنید.
+  - id: archlinux
+    name: Arch Linux
+    categories:
+      - independent
+    logo: assets/logos/archlinux.svg
+    brand:
+      - '#22d3ee'
+      - '#0e7490'
+    desc:
+      en: Independent rolling-release distro with full control and the AUR
+      fa: توزیع مستقل و رولینگ‌ریلیز با کنترل کامل و AUR برای حرفه‌ای‌ها
+    setup:
+      mode: auto
+      manager: pacman
+      distro: archlinux
+      arches:
+        - x86_64
+    guide:
+      label: Arch Linux
+      intro:
+        en: pacman reads the mirrorlist top-down and uses the first reachable mirror, so put your fastest mirror at the top of the file. Arch is rolling-release with no versions or suites.
+        fa: در آرچ، pacman فایل mirrorlist را از بالا به پایین می‌خواند و از اولین میرورِ در دسترس استفاده می‌کند؛ پس میرور سریع‌تر خود را بالای فایل بگذارید. آرچ رولینگ است و نسخه یا سوییت جدا ندارد.
+      blocks:
+        - ver:
+            en: All versions (rolling)
+            fa: همه‌ی نسخه‌ها (Rolling)
+          hint:
+            en: 'Add the line at the top of the file; other mirrors’ lines can be removed or commented with #. The $repo and $arch variables are substituted automatically.'
+            fa: 'خط بالا را ابتدای فایل اضافه کنید؛ خطوط میرورهای دیگر را می‌توانید حذف یا با # کامنت کنید. متغیرهای $repo و $arch به‌صورت خودکار جایگزین می‌شوند.'
+          file: /etc/pacman.d/mirrorlist
+          code: Server = {base}/archlinux/$repo/os/$arch
+      note:
+        en: Then run `sudo pacman -Syyu` (the double y forces a full database refresh). You can benchmark mirrors with rankmirrors from the pacman-contrib package.
+        fa: بعد از تغییر `sudo pacman -Syyu` را اجرا کنید (دو y یعنی الزام به نوسازی کامل پایگاه بسته). برای سنجش سرعت میرورها می‌توانید از rankmirrors در بسته‌ی pacman-contrib استفاده کنید.
+  - id: manjaro
+    name: Manjaro Linux
+    categories:
+      - independent
+    logo: assets/logos/manjaro.svg
+    brand:
+      - '#69d69f'
+      - '#1f8f4d'
+    desc:
+      en: Manjaro package repositories (stable/testing/unstable); Arch made easy
+      fa: مخزن پکیج مانجارو (stable/testing/unstable)؛ آرچ با نصب آسان و آزاد
+    setup:
+      mode: auto
+      manager: pacman
+      distro: manjaro
+      arches:
+        - x86_64
+    guide:
+      label: Manjaro
+      intro:
+        en: 'Manjaro is Arch-based but splits packages across three stability branches: stable (recommended), testing and unstable — each with its own repository. Its mirrorlist is read top-down exactly like Arch’s.'
+        fa: 'مانجارو بر پایه‌ی آرچ است اما بسته‌ها را در سه شاخه‌ی پایداری نگه می‌دارد: stable (پیشنهادی)، testing و unstable — هر کدام مخزن جداگانه دارند. mirrorlist آن مثل آرچ از بالا به پایین خوانده می‌شود.'
+      blocks:
+        - ver:
+            en: All versions — stable branch (recommended)
+            fa: همه‌ی نسخه‌ها — شاخه‌ی پایدار (پیشنهادی)
+          hint:
+            en: The choice for most users; packages enter stable after a holdout and testing period, giving the most reliable experience.
+            fa: انتخاب اکثر کاربران؛ بسته‌ها پس از یک دوره‌ی نگهداری و آزمایش وارد شاخه‌ی stable می‌شوند و پایدارترین تجربه را می‌سازد.
+          file: /etc/pacman.d/mirrorlist
+          code: Server = {base}/manjaro/stable/$repo/$arch
+        - ver:
+            en: testing / unstable branches
+            fa: شاخه‌های testing / unstable
+          hint:
+            en: 'For testers: testing delivers packages sooner, and unstable tracks Arch’s raw repos most closely — with a higher chance of breakage.'
+            fa: 'برای آزمایش‌کننده‌ها: در testing بسته‌ها زودتر می‌رسند و در unstable نزدیک‌ترین حالت به مخازن خام آرچ است — احتمال شکستن سیستم بیشتر است.'
+          file: /etc/pacman.d/mirrorlist
+          code: |-
+            Server = {base}/manjaro/testing/$repo/$arch
+            # Server = {base}/manjaro/unstable/$repo/$arch
+      note:
+        en: Then run `sudo pacman -Syyu`. On ARM editions (Pinebook, Raspberry Pi, …) use the arm-* branches. If you use the pacman-mirrors tool, re-add our line at the top afterwards.
+        fa: بعد از تغییر `sudo pacman -Syyu` را اجرا کنید. برای نسخه‌های ARM (مانند Pinebook و رزبری‌پای) از شاخه‌های arm-stable و… استفاده کنید. اگر از ابزار pacman-mirrors استفاده می‌کنید، پس از آن خط میرور ما را دوباره بالای فایل بگذارید.
+  - id: gentoo
+    name: Gentoo
+    categories:
+      - independent
+    logo: assets/logos/gentoo.svg
+    brand:
+      - '#c084fc'
+      - '#6d28d9'
+    desc:
+      en: The source-based distro tuned to your exact hardware; distfiles and installation images
+      fa: توزیع source-based با بهینه‌سازی کامل برای سخت‌افزار شما؛ distfileها و ایمیج‌های نصب
+    setup:
+      mode: guide
+      reason: native
+    guide:
+      label: Gentoo
+      intro:
+        en: 'Two things download from a Gentoo mirror: stage3 (the base system for installation) and distfiles (package sources during emerge). Setting GENTOO_MIRRORS in make.conf makes Portage fetch sources from our mirror; the ebuild tree has its own mirror (Gentoo Portage).'
+        fa: 'در جنتو دو چیز از میرور دانلود می‌شود: stage3 (سیستم پایه‌ی نصب) و distfileها (سورس بسته‌ها هنگام emerge). با تنظیم GENTOO_MIRRORS در make.conf، پورتج خودش سورس‌ها را از میرور ما می‌گیرد؛ درخت ebuildها میرور جداگانه دارد (Gentoo Portage).'
+      blocks:
+        - ver:
+            en: Configure the distfiles mirror
+            fa: تنظیم میرور distfileها
+          hint:
+            en: Add this line to /etc/portage/make.conf; Portage appends the distfiles/ path itself. You can list several mirrors separated by spaces.
+            fa: این خط را به /etc/portage/make.conf اضافه کنید؛ پورتج مسیر distfiles/ را خودش اضافه می‌کند. چند میرور را می‌توانید با فاصله پشت سر هم بنویسید.
+          file: /etc/portage/make.conf
+          code: GENTOO_MIRRORS="{base}/gentoo/"
+        - ver:
+            en: Download the latest stage3 (no pinned filename)
+            fa: دانلود تازه‌ترین stage3 (بدون نام فایل ثابت)
+          hint:
+            en: The latest-stage3-…txt file holds the newest tarball name; this command reads it and downloads resumably. For desktop/systemd pick the current-stage3-amd64-desktop-… folder.
+            fa: فایل latest-stage3-…txt نام تازه‌ترین tarball را نگه می‌دارد؛ این دستور آن را می‌خواند و دانلود را ادامه‌دار انجام می‌دهد. برای دسکتاپ/سیستمدی پوشه‌ی current-stage3-amd64-desktop-… را انتخاب کنید.
+          file: Terminal
+          code: |-
+            BASE={base}/gentoo/releases/amd64/autobuilds/current-stage3-amd64-openrc
+            wget -c "$BASE/$(wget -qO- "$BASE/latest-stage3-amd64-openrc.txt")"
+      note:
+        en: Portage tree snapshots (portage-latest.tar.xz) live under /gentoo/snapshots/ for first installs without rsync. Stage3 signatures (.asc) verify against the official Gentoo key. Other architectures under releases/ follow the same layout.
+        fa: اسنپ‌شات‌های درخت Portage (portage-latest.tar.xz) در /gentoo/snapshots/ هستند برای نصب اولیه بدون rsync. امضای stage3ها (.asc) با کلید رسمی Gentoo قابل تأیید است. معماری‌های دیگر زیر releases/ همین ساختار را دارند.
+  - id: gentoo-portage
+    name: Gentoo Portage
+    categories:
+      - independent
+    logo: assets/logos/gentoo.svg
+    brand:
+      - '#c084fc'
+      - '#6d28d9'
+    desc:
+      en: The official Portage tree (ebuilds) — stay current with emerge --sync
+      fa: درخت رسمی Portage (ebuildها) — با emerge --sync همیشه به‌روز بمانید
+    setup:
+      mode: guide
+      reason: native
+    guide:
+      label: Gentoo Portage
+      intro:
+        en: 'This mirror hosts the official ebuild tree that emerge --sync keeps current. Two sync methods exist: rsync (fast, incremental) and webrsync (a compressed snapshot over HTTP, suited to restricted networks).'
+        fa: 'این میرور درخت رسمی ebuildهاست که emerge --sync آن را همگام می‌کند. دو روش همگام‌سازی وجود دارد: rsync (سریع و افزایشی) و webrsync (دانلود اسنپ‌شات فشرده از میرور HTTP، مناسب شبکه‌های بسته).'
+      blocks:
+        - ver:
+            en: rsync sync (recommended)
+            fa: همگام‌سازی rsync (پیشنهادی)
+          hint:
+            en: Create or edit the [gentoo] section in repos.conf; sync-uri takes no trailing slash or subpath. emerge --sync then refreshes the tree.
+            fa: بخش [gentoo] را در repos.conf بسازید یا ویرایش کنید؛ sync-uri بدون اسلش اضافه و بدون زیرمسیر است. بعد از آن emerge --sync درخت را به‌روز می‌کند.
+          file: /etc/portage/repos.conf/gentoo.conf
+          code: |-
+            [gentoo]
+            location = /var/db/repos/gentoo
+            sync-type = rsync
+            sync-uri = {rsync}/gentoo-portage
+            auto-sync = yes
+        - ver:
+            en: webrsync method (no rsync)
+            fa: روش webrsync (بدون rsync)
+          hint:
+            en: The daily tree snapshot is fetched from /gentoo/snapshots/; GENTOO_MIRRORS must be set (see the Gentoo guide).
+            fa: اسنپ‌شات روزانه‌ی درخت از /gentoo/snapshots/ گرفته می‌شود؛ GENTOO_MIRRORS باید تنظیم باشد (راهنمای Gentoo).
+          file: Terminal
+          code: sudo emerge-webrsync
+      note:
+        en: After syncing, `sudo emerge -uDNav @world` is the full update. If your firewall only allows HTTP, webrsync is the right choice; rsync needs port 873.
+        fa: بعد از همگام‌سازی `sudo emerge -uDNav @world` به‌روزرسانی کامل است. اگر پشت فایروال فقط HTTP باز است، webrsync انتخاب درست است؛ rsync پورت ۸۷۳ می‌خواهد.
+  - id: freebsd
+    name: FreeBSD
+    categories:
+      - bsd
+    logo: assets/logos/freebsd.svg
+    brand:
+      - '#f37d72'
+      - '#a8231c'
+    desc:
+      en: The FreeBSD UNIX-like OS; releases, ports and documentation
+      fa: سیستم‌عامل یونیکسی FreeBSD؛ نسخه‌های نهایی، پورت‌ها و مستندات
+    setup:
+      mode: guide
+      reason: native
+    guide:
+      label: FreeBSD
+      kind: iso
+      intro:
+        en: FreeBSD uses the ports system and pkg packages; this mirror hosts the project’s official tree (releases, ports and documentation). For installing, download a release ISO — pkg packages come from their own separate official repository.
+        fa: فری‌بی‌اس‌دی از سیستم پورت‌ها و بسته‌های pkg استفاده می‌کند؛ این میرور درخت رسمی پروژه (نسخه‌های نهایی، پورت‌ها و مستندات) را نگه می‌دارد. برای نصب، ایزوهای بخش releases را دانلود کنید — بسته‌های pkg از مخزن جداگانه‌ی رسمی خودشان سرو می‌شوند.
+      blocks:
+        - ver:
+            en: Download a release ISO (amd64)
+            fa: دانلود ISO نسخه‌ی نهایی (amd64)
+          hint:
+            en: disc1 is the minimal/network installer; pick dvd1 for a full offline install or memstick.img to build a bootable USB. Compressed .xz variants are available too.
+            fa: disc1 برای نصب مینیمال/شبکه‌ای است؛ برای نصب کامل آفلاین dvd1 را بگیرید و برای ساخت USB بوت فایل memstick.img مناسب‌تر است. نسخه‌های فشرده با پسوند .xz هم موجودند.
+          file: Terminal
+          code: fetch {base}/freebsd/releases/ISO-IMAGES/14.5/FreeBSD-14.5-RELEASE-amd64-disc1.iso
+      note:
+        en: 'Verify downloads against the CHECKSUM.SHA256 files next to the ISOs: `sha256 -c CHECKSUM.SHA256-FreeBSD-14.5-RELEASE-amd64`. Releases 14.4–15.1 and other architectures (arm64, i386, riscv, …) follow the same path pattern; the full ports tree (ports.tar.gz) and multilingual docs are hosted here too.'
+        fa: 'صحت فایل دانلودی را با فایل CHECKSUM.SHA256 کنار ایزوها تأیید کنید: `sha256 -c CHECKSUM.SHA256-FreeBSD-14.5-RELEASE-amd64`. نسخه‌های ۱۴.۴ تا ۱۵.۱ و معماری‌های دیگر (arm64، i386، riscv و…) با همین الگو در بخش releases در دسترس‌اند؛ درخت کامل پورت‌ها (ports.tar.gz) و مستندات همه‌ی زبان‌ها هم در همین میرور میزبانی می‌شوند.'
+  - id: openbsd
+    name: OpenBSD
+    categories:
+      - bsd
+    logo: assets/logos/openbsd.svg
+    brand:
+      - '#f2ca30'
+      - '#b8860b'
+    desc:
+      en: The security-focused OpenBSD OS; releases, packages and source for amd64
+      fa: سیستم‌عامل امن OpenBSD؛ نسخه‌های نهایی، پکج‌ها و سورس برای معماری amd64
+    setup:
+      mode: guide
+      reason: native
+    guide:
+      label: OpenBSD
+      intro:
+        en: OpenBSD installs and manages packages with pkg_add, which reads the mirror address from the one-line installurl file; during install you can also point the HTTP set path directly at the mirror. This mirror hosts the official project tree for amd64 (current stable and patches only — other architectures are not synced).
+        fa: OpenBSD برای نصب و مدیریت بسته از دستور pkg_add استفاده می‌کند که آدرس میرور را از فایل یک‌خطی installurl می‌خواند؛ هنگام نصب هم در مرحله‌ی «Set name(s)» می‌توانید مسیر HTTP میرور را مستقیم بدهید. این میرور درخت رسمی پروژه را برای معماری amd64 نگه می‌دارد (فقط نسخه‌ی پایدار جاری و patches — معماری‌های دیگر همگام نمی‌شوند).
+      blocks:
+        - ver:
+            en: pkg_add on an installed system
+            fa: pkg_add روی سیستم نصب‌شده
+          hint:
+            en: Replace the contents of installurl with the mirror address; pkg_add and syspatch download from this server from then on. No extra key needed — pkg_add verifies signatures with the system’s own signify keys.
+            fa: محتوای فایل installurl را با آدرس میرور جایگزین کنید؛ pkg_add و syspatch از همین لحظه دانلود را از این سرور ادامه می‌دهند. نیازی به کلید اضافه نیست — pkg_add امضای پکج‌ها را با کلیدهای signify خودِ سیستم چک می‌کند.
+          file: /etc/installurl
+          code: '{base}/openbsd/'
+        - ver:
+            en: Download install media and verify with signify
+            fa: دانلود فایل نصب و تأیید با signify
+          hint:
+            en: For disc installs, cd80.iso (boot CD) or floppy80.img/base80.tgz for a network install live under 8.0/amd64. Verify with signify and the release’s official key — the project’s canonical verification method.
+            fa: برای نصب از روی دیسک، cd80.iso (سی‌دی بوت) یا floppy80.img/base80.tgz برای ساخت نصب شبکه‌ای در پوشه‌ی 8.0/amd64 هست. صحت فایل با signify و کلید رسمی نسخه تأیید می‌شود — این روش همان روش رسمی پروژه است.
+          file: Terminal
+          code: |-
+            wget -c {base}/openbsd/8.0/amd64/cd80.iso
+            wget {base}/openbsd/8.0/amd64/SHA256
+            signify -C -p /etc/signify/openbsd-80-base.pub -x SHA256 cd80.iso
+      note:
+        en: The timestamp file at the mirror root shows the last upstream sync. syspatch and per-release packages live in the same tree (e.g. 8.0/packages/amd64). Older releases (7.7–7.9) remain available for reference; non-amd64 architectures are not hosted here.
+        fa: فایل timestamp در ریشه‌ی میرور زمان آخرین همگام‌سازی آپستریم را نشان می‌دهد. syspatch و بسته‌های پکیج هر نسخه در همان درخت (مثل 8.0/packages/amd64) سرو می‌شوند. نسخه‌های قدیمی‌تر (7.7 تا 7.9) هم برای مراجعه موجودند؛ معماری‌های غیر amd64 در این میرور نگه‌داری نمی‌شوند.
+  - id: alpine
+    name: Alpine Linux
+    categories:
+      - independent
+    logo: assets/logos/alpine.svg
+    brand:
+      - '#93c5fd'
+      - '#3871a0'
+    desc:
+      en: Lightweight musl/busybox distro; current stable and edge, x86_64 only
+      fa: توزیع سبک و امن بر پایه‌ی musl/busybox؛ نسخه‌ی پایدار جاری و edge فقط برای x86_64
+    setup:
+      mode: auto
+      manager: apk
+      distro: alpine
+      arches:
+        - x86_64
+    guide:
+      label: Alpine Linux
+      intro:
+        en: Alpine uses the apk package manager, which reads its repo list from the plain /etc/apk/repositories file — one repo per line. This mirror carries the current stable (v3.25), supported older releases and edge, x86_64 only; check your version with `cat /etc/alpine-release` first.
+        fa: آلپاین از مدیر بسته‌ی apk استفاده می‌کند که فهرست مخازن را در فایل ساده‌ی /etc/apk/repositories می‌خواند — هر خط یک مخزن است. این میرور نسخه‌ی پایدار جاری (v3.25)، نسخه‌های پشتیبان‌شده‌ی قبلی و edge را فقط برای معماری x86_64 نگه می‌دارد؛ قبل از ویرایش، نسخه‌ی خود را با `cat /etc/alpine-release` چک کنید.
+      blocks:
+        - ver:
+            en: Current stable (v3.25)
+            fa: نسخه‌ی پایدار جاری (v3.25)
+          hint:
+            en: Replace the default dl-cdn lines with these two — main carries official packages and community the extra ones. Signing keys (alpine-keys) ship with the system and apk verifies the APKINDEX automatically.
+            fa: خطوط dl-cdn پیش‌فرض را با این دو خط جایگزین کنید — main بسته‌های رسمی و community بسته‌های جامعه را می‌دهد. کلیدهای امضا (alpine-keys) از قبل روی سیستم نصب‌اند و apk صحت APKINDEX را خودش چک می‌کند.
+          file: /etc/apk/repositories
+          code: |-
+            {base}/alpine/v3.25/main
+            {base}/alpine/v3.25/community
+        - ver:
+            en: One-line replacement of the default mirror
+            fa: جایگزینی یک‌خطی میرور پیش‌فرض
+          hint:
+            en: If you prefer to keep the file structure, just swap the default CDN domain with sed; your suites and components stay untouched.
+            fa: اگر ترجیح می‌دهید ساختار فایل دست نخورد، فقط دامنه‌ی CDN پیش‌فرض را با sed عوض کنید؛ نسخه‌ها و کامپوننت‌های قبلی حفظ می‌شوند.
+          file: Terminal
+          code: sed -i 's#https://dl-cdn.alpinelinux.org/alpine#{base}/alpine#' /etc/apk/repositories
+        - ver:
+            en: The rolling branch (edge)
+            fa: شاخه‌ی rolling (edge)
+          hint:
+            en: edge is the development branch and updates several times a day — for testing or experimental systems only. If you add edge next to the stable card, expect packages to change at any moment.
+            fa: edge نسخه‌ی در حال توسعه است و چند بار در روز به‌روز می‌شود — فقط برای تست یا سیستم‌های آزمایشی. اگر edge را به کارت پایدار اضافه می‌کنید، بدانید بسته‌ها ممکن است هر لحظه تغییر کنند.
+          file: /etc/apk/repositories
+          code: |-
+            {base}/alpine/edge/main
+            {base}/alpine/edge/community
+      note:
+        en: 'After editing: `apk update` then `apk upgrade`; `apk policy` shows the active repos. The last-updated file at the mirror root carries the last sync time (epoch). Releases older than v3.22 and the releases/ ISOs are not hosted on this mirror.'
+        fa: 'بعد از تغییر: `apk update` و سپس `apk upgrade`. وضعیت مخزن فعال را با `apk policy` ببینید. فایل last-updated در ریشه‌ی میرور زمان آخرین همگام‌سازی را (به‌صورت epoch) نشان می‌دهد. نسخه‌های قدیمی‌تر از v3.22 و ایزوهای بخش releases در این میرور نگه‌داری نمی‌شوند.'
+  - id: mxlinux
+    name: MX Linux
+    categories:
+      - debian
+    logo: assets/logos/mxlinux.svg
+    brand:
+      - '#a5c9d8'
+      - '#1b5e7d'
+    desc:
+      en: MX Linux and antiX package repos, Debian-based (bookworm and trixie)
+      fa: مخزن بسته‌های MX Linux و antiX بر پایه‌ی Debian (شاخه‌های bookworm و trixie)
+    setup:
+      mode: auto
+      manager: apt
+      distro: mxlinux
+      arches:
+        - x86_64
+    guide:
+      label: MX Linux
+      intro:
+        en: MX Linux is Debian-based and uses its own repo (mxrepo) alongside the Debian ones; antiX is from the same family and its repo tree sits next to MX on this mirror. The mirror carries bookworm (MX 23) and trixie (MX 25) with the main, non-free and ahs components.
+        fa: MX Linux بر پایه‌ی Debian است و مخزن اختصاصی خودش (mxrepo) را در کنار مخازن دبیان استفاده می‌کند؛ antiX هم از همین خانواده است و درخت مخزنش در همان میرور کنار MX قرار دارد. این میرور شاخه‌های bookworm (MX 23) و trixie (MX 25) را با کامپوننت‌های main، non-free و ahs نگه می‌دارد.
+      blocks:
+        - ver:
+            en: MX 25 (trixie)
+            fa: MX 25 (trixie)
+          hint:
+            en: Put the MX repo line in the dedicated mx.list file. On MX systems the file already exists — just swap the URL; the MX signing key is preinstalled.
+            fa: خط مخزن MX را در فایل جداگانه‌ی mx.list بگذارید. روی خود MX این فایل از قبل هست و فقط URL را عوض کنید؛ کلید امضای MX هم از قبل نصب است.
+          file: /etc/apt/sources.list.d/mx.list
+          code: deb {base}/mxlinux/mx/repo/ trixie main non-free ahs
+        - ver:
+            en: MX 23 (bookworm)
+            fa: MX 23 (bookworm)
+          hint:
+            en: The same line for MX 23 with the bookworm suite; ahs (Advanced Hardware Support) is only for newer hardware — drop it if unsure.
+            fa: همین خط برای MX 23 با سوییت bookworm؛ ahs فقط برای سیستم‌های نسل جدید با نیاز به درایور سخت‌افزاری پیشرفته است و اگر مطمئن نیستید می‌توانید حذفش کنید.
+          file: /etc/apt/sources.list.d/mx.list
+          code: deb {base}/mxlinux/mx/repo/ bookworm main non-free ahs
+        - ver:
+            en: antiX (bookworm)
+            fa: antiX (bookworm)
+          hint:
+            en: The antiX repo tree is hosted under the antix path on this same mirror; the nosystemd component is antiX’s systemd-free variant.
+            fa: درخت مخزن antiX هم در همین میرور زیر مسیر antix قرار دارد؛ کامپوننت nosystemd مخصوص antiX بدون systemd است.
+          file: /etc/apt/sources.list.d/antix.list
+          code: deb {base}/mxlinux/antix/bookworm/ bookworm main nonfree nosystemd
+      note:
+        en: 'After editing: `sudo apt update`. On plain Debian you must first add the MX signing key (antix-keyring package or the key from mxrepo.com). MX and antiX install ISOs are on the MX (ISO) card; test repo branches live under testrepo.'
+        fa: 'بعد از تغییر: `sudo apt update`. روی دبیانِ خام برای استفاده از مخزن MX باید اول کلید امضای آن را اضافه کنید (بسته‌ی antix-keyring یا کلید از mxrepo.com). ایزوهای نصب MX و antiX در کارت MX (ISO) هستند؛ نسخه‌های آزمایشی مخزن هم زیر مسیر testrepo نگه‌داری می‌شوند.'
+  - id: mxlinux-iso
+    name: MX Linux (ISO)
+    categories:
+      - debian
+      - iso
+    logo: assets/logos/mxlinux.svg
+    brand:
+      - '#a5c9d8'
+      - '#1b5e7d'
+    desc:
+      en: Final MX Linux (Xfce/KDE/Fluxbox) and antiX ISOs with checksum files
+      fa: ایزوهای نهایی MX Linux (Xfce/KDE/Fluxbox) و antiX با فایل checksum
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: MX (ISO)
+      kind: iso
+      intro:
+        en: This mirror hosts final MX Linux ISOs per desktop (Xfce, KDE, Fluxbox) plus antiX ISOs; each ISO sits beside a .sha256 checksum file and a .zsync for delta-updating an existing image. Nothing to configure — just download and verify.
+        fa: این میرور ایزوهای نهایی MX Linux را به‌تفکیک محیط دسکتاپ (Xfce، KDE، Fluxbox) و ایزوهای antiX نگه می‌دارد؛ کنار هر ایزو فایل .sha256 برای تأیید صحت و فایل .zsync برای به‌روزرسانی ایزوی موجود بدون دانلود مجدد هست. اینجا چیزی تنظیم نمی‌شود — فقط دانلود و تأیید.
+      blocks:
+        - ver:
+            en: Download the MX 25.3 Xfce ISO
+            fa: دانلود ایزو MX 25.3 Xfce
+          hint:
+            en: -c resumes an interrupted download. The ahs variant targets newer hardware (extra drivers); KDE and Fluxbox ISOs follow the same path pattern in their own folders.
+            fa: گزینه‌ی -c دانلود قطع‌شده را ادامه می‌دهد. نسخه‌ی ahs برای سخت‌افزار جدیدتر است (درایورهای اضافه دارد)؛ فلان نسخه‌ی KDE و Fluxbox هم با همین الگوی مسیر در پوشه‌های خودشان هستند.
+          file: Terminal
+          code: wget -c {base}/mxlinux-iso/MX/Final/Xfce/MX-25.3_Xfce_x64.iso
+        - ver:
+            en: Verify the download
+            fa: تأیید صحت دانلود
+          hint:
+            en: Download the .sha256 next to the ISO and check with sha256sum; if it complains about paths, run it from inside the same folder so filenames line up.
+            fa: فایل .sha256 کنار ایزو را دانلود و با sha256sum چک کنید؛ اگر خطای مسیر داد، از داخل همان پوشه اجرا کنید تا نام فایل‌ها هم‌خوان باشد.
+          file: Terminal
+          code: |-
+            wget {base}/mxlinux-iso/MX/Final/Xfce/MX-25.3_Xfce_x64.iso.sha256
+            sha256sum -c MX-25.3_Xfce_x64.iso.sha256
+      note:
+        en: antiX ISOs live in ANTIX/Final (e.g. antiX-26.1) and MX test builds in MX/Snapshots. The TIME.txt file at the mirror root shows the last sync time. To move an existing ISO to a newer point release, zsync is faster than re-downloading.
+        fa: ایزوهای antiX در پوشه‌ی ANTIX/Final (مثل antiX-26.1) و نسخه‌های آزمایشی MX در MX/Snapshots هستند. فایل TIME.txt در ریشه‌ی میرور زمان آخرین همگام‌سازی را نشان می‌دهد. برای به‌روزرسانی ایزوی موجود به point release جدیدتر، zsync سریع‌تر از دانلود مجدد است.
+  - id: mariadb
+    name: MariaDB
+    categories:
+      - app
+    logo: assets/logos/mariadb.svg
+    brand:
+      - '#2fb8c5'
+      - '#005a6b'
+    desc:
+      en: Official MariaDB database repository for Ubuntu, Debian, RHEL-family and more
+      fa: مخزن رسمی سرور پایگاه‌داده‌ی MariaDB برای اوبونتو، دبیان، رد-بیس‌ها و…
+    setup:
+      mode: guide
+      reason: vendor
+    guide:
+      label: MariaDB
+      intro:
+        en: The official MariaDB repository hosts the database server in series 10.6–11.8 (plus rolling) for many distros, alongside connectors and full sources. On apt/dnf, first install the project signing key (step 1), then configure the series you want.
+        fa: مخزن رسمی ماریادی‌بی، سرور پایگاه‌داده را در سری‌های 10.6 تا 11.8 (به‌همراه rolling) برای توزیع‌های مختلف، به‌علاوه‌ی کانکتورها و سورس کامل نگه می‌دارد. برای apt/dnf ابتدا کلید امضای پروژه را نصب کنید (قدم اول) و بعد مخزن سری موردنظر را تنظیم کنید.
+      blocks:
+        - ver:
+            en: Step 1 — install the signing key (all systems)
+            fa: قدم اول — نصب کلید امضا (همه‌ی سیستم‌ها)
+          hint:
+            en: This is MariaDB’s official public key used to verify package signatures; without it apt/dnf fail with GPG errors during install.
+            fa: این کلید عمومی رسمی MariaDB برای تأیید امضای بسته‌هاست؛ بدون آن apt/dnf هنگام نصب خطای GPG می‌دهند.
+          file: Terminal
+          code: |-
+            sudo curl -o /usr/share/keyrings/mariadb-keyring.gpg \
+              '{base}/mariadb/PublicKey_2010'
+        - ver:
+            en: Ubuntu (apt)
+            fa: اوبونتو (apt)
+          hint:
+            en: 'Match the suite to your Ubuntu: noble for 24.04, jammy for 22.04, and so on. Swap the 11.8 path segment for your series (10.6, 11.4, 11.8 or rolling).'
+            fa: 'سوییت را مطابق اوبونتو خودتان بگذارید: noble برای ۲۴.۰۴، jammy برای ۲۲.۰۴ و… . مسیر 11.8 را هم می‌توانید با سری دلخواه (10.6، 11.4، 11.8 یا rolling) عوض کنید.'
+          file: /etc/apt/sources.list.d/mariadb.list
+          code: deb [signed-by=/usr/share/keyrings/mariadb-keyring.gpg] {base}/mariadb/repo/11.8/ubuntu noble main
+        - ver:
+            en: Debian (apt)
+            fa: دبیان (apt)
+          hint:
+            en: bookworm for Debian 12 and trixie for Debian 13; everything else matches the Ubuntu setup.
+            fa: bookworm برای دبیان ۱۲ و trixie برای دبیان ۱۳؛ بقیه‌ی تنظیم مثل اوبونتو است.
+          file: /etc/apt/sources.list.d/mariadb.list
+          code: deb [signed-by=/usr/share/keyrings/mariadb-keyring.gpg] {base}/mariadb/repo/11.8/debian bookworm main
+        - ver:
+            en: AlmaLinux / RHEL (dnf)
+            fa: AlmaLinux / RHEL (dnf)
+          hint:
+            en: 'The Alma release and architecture close the path: almalinux9-amd64, almalinux8-x86_64, rhel9-amd64 and so on — pick the one matching your system.'
+            fa: 'شماره‌ی المالینوکس و معماری در انتهای مسیر می‌آید: almalinux9-amd64، almalinux8-x86_64، rhel9-amd64 و… — مطابق سیستم خودتان انتخاب کنید.'
+          file: /etc/yum.repos.d/MariaDB.repo
+          code: |-
+            [mariadb]
+            name = MariaDB
+            baseurl = {base}/mariadb/yum/11.8/almalinux9-amd64
+            gpgkey = {base}/mariadb/PublicKey_2010
+            gpgcheck = 1
+      note:
+        en: 'After configuring: on apt run `sudo apt update && sudo apt install mariadb-server`; on dnf run `sudo dnf makecache && sudo dnf install MariaDB-server`. Once installed, harden it with `sudo mariadb-secure-installation`. Full sources and connectors (C, ODBC, Python, Node.js and Java) are hosted here too.'
+        fa: 'بعد از تنظیم: در apt `sudo apt update && sudo apt install mariadb-server` و در dnf `sudo dnf makecache && sudo dnf install MariaDB-server` را اجرا کنید. پس از نصب، `sudo mariadb-secure-installation` را برای امن‌سازی اجرا کنید. سورس کامل و کانکتورها (C، ODBC، Python، Node.js و Java) هم در همین میرور موجودند.'
+  - id: plesk-linux
+    name: Plesk Linux
+    categories:
+      - app
+    logo: assets/logos/plesk.svg
+    brand:
+      - '#4fc3f7'
+      - '#0277bd'
+    desc:
+      en: Official Plesk hosting-panel repository for Linux — automated install and updates
+      fa: مخزن رسمی پنل مدیریت هاست Plesk برای لینوکس — نصب و به‌روزرسانی خودکار
+    setup:
+      mode: guide
+      reason: vendor
+    guide:
+      label: Plesk Linux
+      kind: setup
+      intro:
+        en: 'This mirror is a complete copy of the Plesk autoinstall server: the installer script, every release (PSA_18.0.x) and per-distro packages. Installs and upgrades can run entirely from our mirror via --source; no access to Plesk servers is required.'
+        fa: 'این میرور کپی کامل سرور autoinstall پلسک است: اسکریپت نصب، همه‌ی releaseها (PSA_18.0.x) و بسته‌های هر توزیع. نصب و ارتقا را می‌توانید کاملاً از میرور ما انجام دهید با گزینه‌ی --source؛ نیازی به دسترسی به سرورهای پلسک نیست.'
+      blocks:
+        - ver:
+            en: Fetch the installer and verify its checksum
+            fa: دریافت installer و تأیید checksum
+          hint:
+            en: The sha512 file sits beside the installer; check it after downloading to be sure the file is untouched.
+            fa: فایل sha512 کنار installer است؛ بعد از دانلود صحت آن را چک کنید تا از دست‌نخورده بودن فایل مطمئن شوید.
+          file: Terminal
+          code: |-
+            wget -c {base}/plesk-linux/plesk-installer
+            wget -c {base}/plesk-linux/plesk-installer.sha512
+            sha512sum -c plesk-installer.sha512
+            chmod +x plesk-installer
+        - ver:
+            en: Install/upgrade entirely from the mirror
+            fa: نصب/ارتقا کاملاً از میرور
+          hint:
+            en: --source points the installer at the mirror; list-all shows available releases. Use --preset and --components for unattended installs.
+            fa: --source آدرس میرور را به installer می‌دهد؛ فهرست releaseها با list-all دیده می‌شود. برای نصب بدون سؤال از --preset و --components استفاده کنید.
+          file: Terminal
+          code: |-
+            sudo ./plesk-installer install plesk \
+              --source {base}/plesk-linux/ \
+              --preset "Recommended"
+      note:
+        en: The same --source works for upgrades of existing installs (the installer detects them). Per-distro packages live under PSA_<version>/dist-deb-… or dist-rpm-… if you want a manual repo. Official GPG keys (plesk-2026-08-18.gpg and older) are at the mirror root.
+        fa: برای ارتقای نسخه‌های موجود هم همین --source کافی است (installer ارتقا را خودش تشخیص می‌دهد). بسته‌های هر توزیع زیر PSA_<version>/dist-deb-… یا dist-rpm-… هستند اگر بخواهید مخزن دستی بسازید. کلیدهای GPG رسمی (plesk-2026-08-18.gpg و نسخه‌های قدیمی‌تر) در ریشه‌ی میرور موجودند.
+  - id: plesk-win
+    name: Plesk Windows
+    categories:
+      - app
+    logo: assets/logos/plesk.svg
+    brand:
+      - '#4fc3f7'
+      - '#0277bd'
+    desc:
+      en: Plesk installers and update packages for Windows Server
+      fa: بسته‌های نصب و به‌روزرسانی Plesk برای ویندوز سرور
+    setup:
+      mode: guide
+      reason: vendor
+    guide:
+      label: Plesk Windows
+      kind: setup
+      intro:
+        en: The Windows mirror follows the same autoinstall layout with an executable installer and per-Windows-Server packages. Installs and upgrades use --source; files are official and untouched.
+        fa: میرور ویندوز همان ساختار autoinstall را دارد با installer اجرایی و بسته‌های هر نسخه‌ی Windows Server. نصب و ارتقا از میرور با گزینه‌ی --source انجام می‌شود؛ فایل‌ها رسمی و دست‌نخورده‌اند.
+      blocks:
+        - ver:
+            en: Download the installer (PowerShell)
+            fa: دانلود installer (PowerShell)
+          hint:
+            en: BitsTransfer in PowerShell gives resumable, fast downloads; or use curl shipped with Windows 10/2019 and later.
+            fa: BitsTransfer در PowerShell دانلود ادامه‌دار و سریع می‌دهد؛ یا از curl موجود در ویندوز ۱۰/۲۰۱۹ به بعد استفاده کنید.
+          file: PowerShell
+          code: Invoke-BitsTransfer -Source {base}/plesk-win/plesk-installer.exe -Destination C:\Temp\plesk-installer.exe
+        - ver:
+            en: Install/upgrade from the mirror
+            fa: نصب/ارتقا از میرور
+          hint:
+            en: Run the installer with --source; --preset and --components work like on Linux for silent installs. The installer GUI also lets you pick the mirror.
+            fa: installer را با --source اجرا کنید؛ برای نصب خاموش --preset و --components مثل لینوکس کار می‌کند. رابط گرافیکی installer هم اجازه‌ی انتخاب میرور را می‌دهد.
+          file: Command Prompt
+          code: plesk-installer.exe install plesk --source {base}/plesk-win/ --preset "Recommended"
+      note:
+        en: Older installer builds (Autoinstaller_3.x) are mirrored for legacy systems. Add-on packages (ASP.NET Core, …) sit beside the releases. Plesk licensing is independent of the mirror and activates against the license servers.
+        fa: نسخه‌های قدیمی‌تر installer (Autoinstaller_3.x) هم در میرور هستند برای سیستم‌های legacy. بسته‌های افزودنی (ASP.NET Core و…) کنار releaseها سرو می‌شوند. لایسنس پلسک مستقل از میرور است و از سرورهای لایسنس فعال می‌شود.
+  - id: windows-iso
+    name: Windows ISO
+    categories:
+      - iso
+      - app
+    logo: assets/logos/windows.svg
+    brand:
+      - '#62b7f0'
+      - '#0d5fa8'
+    desc:
+      en: Official Windows 10/11 and Windows Server ISO images
+      fa: ایزوهای رسمی ویندوز ۱۰/۱۱ و Windows Server
+    setup:
+      mode: guide
+      reason: iso
+    guide:
+      label: Windows ISO
+      kind: iso
+      intro:
+        en: 'Official Microsoft ISOs (Windows 10/11 and Server), unmodified, under their original filenames. Edition choice: consumer includes Home/Pro/Education, business includes Pro/Enterprise/Education with KMS/MAK activation; servers use the separate Server images.'
+        fa: 'ایزوهای رسمی مایکروسافت (ویندوز ۱۰/۱۱ و Server) بدون هیچ تغییر، با نام اصلی فایل‌ها. انتخاب edition: consumer شامل Home/Pro/Education است و business شامل Pro/Enterprise/Education با فعال‌سازی KMS/MAK؛ برای سرور، نسخه‌ی Server جداگانه است.'
+      blocks:
+        - ver:
+            en: Download Windows 11 (consumer, 25H2)
+            fa: دانلود ویندوز ۱۱ (consumer، 25H2)
+          hint:
+            en: Files are multi-gigabyte; resumable downloads (wget -c or BitsTransfer) are recommended. Exact filenames are listed at the mirror root.
+            fa: فایل‌ها چندگیگابایتی‌اند؛ دانلود ادامه‌دار (wget -c یا BitsTransfer) توصیه می‌شود. نام دقیق هر فایل در فهرست ریشه‌ی میرور است.
+          file: Terminal
+          code: wget -c {base}/windows-iso/en-us_windows_11_consumer_editions_version_25h2_x64_dvd_9934ee4c.iso
+        - ver:
+            en: Download Windows Server 2025 (PowerShell)
+            fa: دانلود Windows Server 2025 (PowerShell)
+          hint:
+            en: On Windows itself, BitsTransfer manages and resumes the download; point the destination at a drive with enough free space.
+            fa: روی خود ویندوز، BitsTransfer دانلود را مدیریت و ادامه می‌دهد؛ مقصد را روی درایوی با فضای کافی بگذارید.
+          file: PowerShell
+          code: Invoke-BitsTransfer -Source {base}/windows-iso/en-us_windows_server_2025_x64_dvd_b7ec10f3.iso -Destination D:\ISO\server2025.iso
+      note:
+        en: 'Verify files against Microsoft’s official SHA256 (download page or VLSC): `Get-FileHash .\file.iso -Algorithm SHA256`. The ISOs are untouched, but the mirror does not redistribute official checksum files. Windows 10 22H2 and Server 2019/2022 are available too.'
+        fa: 'صحت فایل‌ها را با SHA256 رسمی مایکروسافت (صفحه‌ی دانلود یا VLSC) مقایسه کنید: `Get-FileHash .\file.iso -Algorithm SHA256`. ایزوها دست‌نخورده‌اند ولی میرور فایل checksum رسمی را بازنشر نمی‌کند. نسخه‌های 2019/2022 و ویندوز ۱۰ 22H2 هم موجودند.'

@@ -1,0 +1,6 @@
+22 1 0:21 / /proc rw,nosuid,nodev,noexec,relatime shared:5 - proc proc rw
+1 0 253:0 / / rw,relatime shared:1 - xfs /dev/mapper/rl-root rw,attr2,inode64
+60 1 8:17 / /mnt2 rw,relatime shared:30 master:1 - ext4 /dev/sdb1 rw
+61 60 8:33 / /mnt2/space\040dir rw - ext4 /dev/sdc1 rw
+62 1 0:45 /sub /srv/bind rw - btrfs /dev/sdd rw,subvol=/sub
+63 1 0:50 / /run/user/1000 rw,nosuid,nodev - tmpfs tmpfs rw

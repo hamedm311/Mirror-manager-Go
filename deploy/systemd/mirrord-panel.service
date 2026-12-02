@@ -1,0 +1,90 @@
+# mirrord-panel.service — admin web UI. Unprivileged: reads the DB read-only
+# (group mirrord-panel), reads /etc/mirrord/*.yaml (group mirrord), sends
+# every change to the agent over /run/mirrord/agent.sock, and listens on a
+# unix socket that nginx proxies to (deploy/nginx/mirrord-panel.conf).
+# It has no business with the network, devices or anything writable except
+# its own socket directory, so it is locked down tightly.
+
+[Unit]
+Description=mirrord panel (admin web UI)
+Documentation=file:///usr/local/share/mirrord/ARCHITECTURE.md
+# The panel starts without the agent (it shows "agent unreachable"), but is
+# ordered after it so a boot brings both up in a sensible order.
+Wants=mirrord-agent.service
+After=mirrord-agent.service
+
+[Service]
+Type=simple
+User=mirrord-panel
+# Primary group = the DB/socket group the agent hands its socket to.
+Group=mirrord-panel
+# mirrord: read access to /etc/mirrord/{mirrord,mirrors,ondemand}.yaml.
+SupplementaryGroups=mirrord
+# -listen: /run/mirrord-panel is created by tmpfiles.d (2750
+# mirrord-panel:nginx) so the socket inherits group nginx; the panel chmods it
+# 0660. The client-IP header from nginx (X-Real-IP) is trusted only on
+# connections whose SO_PEERCRED uid is -proxy-user (the nginx workers);
+# any other process in group nginx is logged and rate-limited as 127.0.0.1.
+# Do not add application runtimes (e.g. PHP-FPM pools) to group nginx.
+# install.sh replaces "nginx" by its --nginx-group.
+ExecStart=/usr/local/bin/mirrord panel -config-dir /etc/mirrord -agent-socket /run/mirrord/agent.sock -proxy-user nginx -listen /run/mirrord-panel/panel.sock
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+SyslogIdentifier=mirrord-panel
+UMask=0027
+
+# ---- privileges ---------------------------------------------------------------
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+
+# ---- filesystem ---------------------------------------------------------------
+# Everything read-only except the socket directory. The panel only reads:
+# /etc/mirrord, /var/lib/mirrord (DB + run logs) and the instant-mirror
+# roots (cache browser, through os.Root).
+ProtectSystem=strict
+ReadWritePaths=/run/mirrord-panel
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+PrivateIPC=yes
+RemoveIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+
+# ---- network ------------------------------------------------------------------
+# Unix sockets only (nginx -> panel.sock, panel -> agent.sock); filesystem
+# sockets work across network namespaces, so the panel gets none at all.
+# If you run it with -listen 127.0.0.1:PORT instead, remove PrivateNetwork
+# and add AF_INET to RestrictAddressFamilies; then any local user can reach
+# it, and X-Real-IP is trusted only from -trusted-proxy addresses.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+
+# ---- kernel interfaces --------------------------------------------------------
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+# Not set: PrivateUsers=yes. It maps every uid/gid except root and the
+# unit's own user/group to "nobody" inside the unit; the panel's access works
+# through the supplementary group mirrord and root-owned files, which that
+# mapping makes needlessly hard to reason about. The capability-less
+# unprivileged user plus the filters above are the boundary here.
+
+[Install]
+WantedBy=multi-user.target

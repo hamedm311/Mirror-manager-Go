@@ -1,0 +1,59 @@
+package panel
+
+templ loginPage(c *Ctx, v loginView) {
+	@layout(c, c.T("login.title")) {
+		<section class="card auth">
+			<h1>{ c.T("login.title") }</h1>
+			if v.ErrorKey != "" {
+				<div class="alert alert-err" role="alert">{ c.T(v.ErrorKey) }</div>
+			}
+			<form method="post" action="/login" class="form" autocomplete="on">
+				<input type="hidden" name="csrf" value={ v.CSRF }/>
+				<input type="hidden" name="next" value={ v.Next }/>
+				<label class="field">
+					<span>{ c.T("login.name") }</span>
+					<input type="text" name="name" value={ v.Name } required maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr"/>
+				</label>
+				<label class="field">
+					<span>{ c.T("login.password") }</span>
+					<input type="password" name="password" required maxlength="1024" autocomplete="current-password" dir="ltr"/>
+				</label>
+				<label class="field">
+					<span>{ c.T("login.totp") }</span>
+					<input type="text" name="totp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" dir="ltr" required?={ v.NeedTOTP } autofocus?={ v.NeedTOTP }/>
+					<small class="hint">{ c.T("login.totp_hint") }</small>
+				</label>
+				<button class="btn btn-primary btn-block" type="submit">{ c.T("login.submit") }</button>
+			</form>
+		</section>
+	}
+}
+
+templ enrollPage(c *Ctx, v enrollView) {
+	@layout(c, c.T("enroll.title")) {
+		<section class="card auth wide">
+			<h1>{ c.T("enroll.title") }</h1>
+			<p>{ c.Tf("enroll.intro", v.User) }</p>
+			if v.ErrorKey != "" {
+				<div class="alert alert-err" role="alert">{ c.T(v.ErrorKey) }</div>
+			}
+			<div class="enroll">
+				<img class="qr" src="/login/totp/qr.png" width="240" height="240" alt={ c.T("enroll.qr_alt") }/>
+				<dl class="kv">
+					<dt>{ c.T("enroll.secret") }</dt>
+					<dd><code class="secret" dir="ltr">{ v.Secret }</code></dd>
+					<dt>{ c.T("enroll.uri") }</dt>
+					<dd><code class="wrap" dir="ltr">{ v.URI }</code></dd>
+				</dl>
+			</div>
+			<form method="post" action="/login/totp" class="form">
+				<input type="hidden" name="csrf" value={ v.CSRF }/>
+				<label class="field">
+					<span>{ c.T("enroll.code") }</span>
+					<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" dir="ltr" autofocus/>
+				</label>
+				<button class="btn btn-primary btn-block" type="submit">{ c.T("enroll.submit") }</button>
+			</form>
+		</section>
+	}
+}

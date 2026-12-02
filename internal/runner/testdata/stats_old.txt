@@ -1,0 +1,10 @@
+
+Number of files: 500
+Number of files transferred: 2
+Total file size: 1000000 bytes
+Total transferred file size: 2000 bytes
+Literal data: 2000 bytes
+Matched data: 0 bytes
+File list size: 9000
+Total bytes sent: 100
+Total bytes received: 2500
