@@ -774,5 +774,5 @@ A 413 is different: one file is larger than `max_file_mb`.
   with `systemd-tmpfiles --create /etc/tmpfiles.d/mirrord.conf`.
 - **502 from nginx:** check the panel and the socket.
   - `systemctl status mirrord-panel`.
-  - `/run/mirrord-panel/panel.sock` must be group `nginx` (`www-data` on
-    Debian) with mode 0660. The directory is setgid; see tmpfiles.d.
+  - `/run/mirrord-panel/panel.sock` must be group `www-data` on Ubuntu
+    (`nginx` on RHEL) with mode 0660. The directory is setgid; see tmpfiles.d.

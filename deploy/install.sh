@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — install or update mirrord on a RHEL-family host (idempotent).
+# install.sh — install or update mirrord on a Debian/Ubuntu or RHEL-family host (idempotent).
 #
 # It installs a PREBUILT binary (it never builds), the systemd units, the
 # sysusers.d/tmpfiles.d/logrotate.d files and the nginx samples, creates the
@@ -33,7 +33,7 @@ BIN=""
 DESTDIR=${DESTDIR:-}
 DRY_RUN=0
 ENABLE=0
-NGINX_GROUP=nginx
+NGINX_GROUP=""  # empty = detect from os-release (www-data on Debian/Ubuntu, nginx elsewhere)
 
 # Names and paths: the defaults of internal/config (load.go) and cmd/mirrord;
 # deploy/deploy_test.go keeps the unit/sysusers/tmpfiles files in sync with
@@ -56,7 +56,7 @@ install.sh — install or update mirrord (idempotent)
   --enable            after installing, validate the config and
                       `systemctl enable --now` the three services
                       (without it nothing is enabled or started)
-  --nginx-group NAME  group of the nginx workers (default: nginx)
+  --nginx-group NAME  group of the nginx workers (default: www-data on Debian/Ubuntu, else nginx)
   -h, --help          this text
 
 Installs: /usr/local/bin/mirrord, /etc/systemd/system/mirrord-*.service,
@@ -93,6 +93,17 @@ done
 
 [ -n "$BIN" ] || { usage >&2; die "--binary is required (this script builds nothing)"; }
 [ -f "$BIN" ] && [ -x "$BIN" ] || die "--binary $BIN is not an executable file"
+if [ -z "$NGINX_GROUP" ]; then
+	# Debian/Ubuntu run the nginx workers as www-data; RHEL-family as nginx.
+	# MIRRORD_OS_RELEASE lets the tests point at a fake os-release.
+	OS_RELEASE=${MIRRORD_OS_RELEASE:-/etc/os-release}
+	NGINX_GROUP=nginx
+	if [ -r "$OS_RELEASE" ]; then
+		os_ids=$(. "$OS_RELEASE" >/dev/null 2>&1; printf '%s %s' "${ID:-}" "${ID_LIKE:-}")
+		case " $os_ids " in *" debian "*|*" ubuntu "*) NGINX_GROUP=www-data ;; esac
+	fi
+	echo "nginx worker group: $NGINX_GROUP (detected; override with --nginx-group)"
+fi
 case $NGINX_GROUP in
 	''|*[!a-z0-9_-]*) die "--nginx-group $NGINX_GROUP is not a valid group name" ;;
 esac
@@ -177,7 +188,7 @@ install_file 0755 "$BIN" "$D/usr/local/bin/mirrord"
 # ---- 2. systemd units, sysusers, tmpfiles, logrotate -------------------------
 step "systemd units and system files"
 # The panel trusts X-Real-IP only from the nginx worker user (-proxy-user,
-# assumed to share the group's name, as on RHEL).
+# assumed to share the group's name: nginx on RHEL, www-data on Debian/Ubuntu).
 for u in "${UNITS[@]}"; do
 	sed "s|-proxy-user nginx |-proxy-user $NGINX_GROUP |" "$SRC/systemd/$u.service" >"$WORK/$u.service"
 	install_file 0644 "$WORK/$u.service" "$D/etc/systemd/system/$u.service"
@@ -187,7 +198,7 @@ install_file 0644 "$SRC/sysusers.d/mirrord.conf" "$D/etc/sysusers.d/mirrord.conf
 sed -E "s#^(d[[:space:]]+/run/mirrord-(panel|fetcher)[[:space:]]+[0-7]+[[:space:]]+[^[:space:]]+[[:space:]]+)nginx([[:space:]])#\1$NGINX_GROUP\3#" \
 	"$SRC/tmpfiles.d/mirrord.conf" >"$WORK/tmpfiles.conf"
 install_file 0644 "$WORK/tmpfiles.conf" "$D/etc/tmpfiles.d/mirrord.conf"
-# (the nginx worker user is assumed to share the group's name, as on RHEL)
+# (the nginx worker user is assumed to share the group's name: nginx on RHEL, www-data on Debian/Ubuntu)
 sed "s|create 0640 nginx root|create 0640 $NGINX_GROUP root|" "$SRC/logrotate.d/mirrord" >"$WORK/logrotate"
 install_file 0644 "$WORK/logrotate" "$D/etc/logrotate.d/mirrord"
 

@@ -527,3 +527,29 @@ func TestRetention(t *testing.T) {
 		t.Errorf("samples left = %d", len(sm))
 	}
 }
+
+func TestRecordHealthCheckIsAtomic(t *testing.T) {
+	s := newStore(t)
+	if _, err := s.RecordHealthCheck(ctx, HealthCheck{MirrorID: "a", TS: 100, State: HealthStale, LocalMtime: 5, Detail: "old"}); err != nil {
+		t.Fatal(err)
+	}
+	m, err := s.GetMirrorState(ctx, "a")
+	if err != nil || m.Health != HealthStale || m.HealthDetail != "old" || m.LastCheckAt != 100 {
+		t.Fatalf("state = %+v %v", m, err)
+	}
+	hc, err := s.ListHealthChecks(ctx, "a", 10)
+	if err != nil || len(hc) != 1 || hc[0].State != HealthStale || hc[0].LocalMtime != 5 {
+		t.Fatalf("checks = %+v %v", hc, err)
+	}
+	// An invalid verdict fails the mirror_state CHECK: the history row must
+	// be rolled back with it.
+	if _, err := s.RecordHealthCheck(ctx, HealthCheck{MirrorID: "a", TS: 200, State: "bogus"}); err == nil {
+		t.Fatal("bogus state accepted")
+	}
+	if hc, _ := s.ListHealthChecks(ctx, "a", 10); len(hc) != 1 {
+		t.Fatalf("history row not rolled back: %+v", hc)
+	}
+	if m, _ := s.GetMirrorState(ctx, "a"); m.Health != HealthStale || m.LastCheckAt != 100 {
+		t.Fatalf("state changed: %+v", m)
+	}
+}

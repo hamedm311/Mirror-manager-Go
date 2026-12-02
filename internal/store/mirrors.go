@@ -183,6 +183,31 @@ func (s *Store) InsertHealthCheck(ctx context.Context, h HealthCheck) (int64, er
 	return res.LastInsertId()
 }
 
+// RecordHealthCheck inserts a health_checks row and stores the same verdict
+// in mirror_state in one transaction, so readers (panel, status) never see a
+// check in the history that the current state does not reflect yet.
+func (s *Store) RecordHealthCheck(ctx context.Context, h HealthCheck) (int64, error) {
+	var id int64
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		res, err := tx.ExecContext(ctx, `INSERT INTO health_checks (mirror_id, ts, state, local_mtime, upstream_mtime, detail)
+			VALUES (?,?,?,?,?,?)`, h.MirrorID, h.TS, h.State, nz(h.LocalMtime), nz(h.UpstreamMtime), h.Detail)
+		if err != nil {
+			return err
+		}
+		if id, err = res.LastInsertId(); err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, `INSERT INTO mirror_state (mirror_id, health, health_detail, last_check_at) VALUES (?,?,?,?)
+			ON CONFLICT(mirror_id) DO UPDATE SET health=excluded.health, health_detail=excluded.health_detail,
+			last_check_at=excluded.last_check_at`, h.MirrorID, h.State, h.Detail, nz(h.TS))
+		return err
+	})
+	if err != nil {
+		return 0, fmt.Errorf("store: record health check %s: %w", h.MirrorID, err)
+	}
+	return id, nil
+}
+
 // ListHealthChecks returns a mirror's checks newest first.
 func (s *Store) ListHealthChecks(ctx context.Context, mirrorID string, limit int) ([]HealthCheck, error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT id, mirror_id, ts, state, local_mtime, upstream_mtime, detail

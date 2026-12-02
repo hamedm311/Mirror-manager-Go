@@ -629,8 +629,19 @@ func fakeBinary(t *testing.T) string {
 
 func runInstall(t *testing.T, bash string, args ...string) string {
 	t.Helper()
+	return runInstallOS(t, bash, "ID=\"rhel\"\nID_LIKE=\"fedora\"\n", args...)
+}
+
+// runInstallOS runs install.sh with a fake /etc/os-release, so the nginx
+// group detection does not depend on the host running the tests.
+func runInstallOS(t *testing.T, bash, osRelease string, args ...string) string {
+	t.Helper()
+	osr := filepath.Join(t.TempDir(), "os-release")
+	if err := os.WriteFile(osr, []byte(osRelease), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	cmd := exec.Command(bash, append([]string{"install.sh"}, args...)...)
-	cmd.Env = append(os.Environ(), "DESTDIR=") // only --destdir counts
+	cmd.Env = append(os.Environ(), "DESTDIR=", "MIRRORD_OS_RELEASE="+osr) // only --destdir counts
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("install.sh %v: %v\n%s", args, err, out)
@@ -779,6 +790,29 @@ func TestInstallNginxGroup(t *testing.T) {
 	}
 	if e := tf[config.DefaultRunDir]; len(e) != 1 || e[0].group != config.DefaultPanelUser {
 		t.Errorf("--nginx-group changed another line: %+v", e)
+	}
+}
+
+func TestInstallDetectsNginxGroup(t *testing.T) {
+	bash := needBash(t)
+	for _, tc := range []struct{ osRelease, want string }{
+		{"NAME=\"Ubuntu\"\nID=ubuntu\nID_LIKE=debian\nVERSION_ID=\"24.04\"\n", "www-data"},
+		{"ID=debian\n", "www-data"},
+		{"ID=\"rocky\"\nID_LIKE=\"rhel centos fedora\"\n", "nginx"},
+	} {
+		dest := t.TempDir()
+		out := runInstallOS(t, bash, tc.osRelease, "--binary", fakeBinary(t), "--destdir", dest)
+		if !strings.Contains(out, "nginx worker group: "+tc.want) {
+			t.Errorf("%q: detection did not report %s:\n%s", tc.osRelease, tc.want, out)
+		}
+		tf := parseTmpfiles(t, filepath.Join(dest, "etc/tmpfiles.d/mirrord.conf"))
+		if e := tf["/run/mirrord-panel"]; len(e) != 1 || e[0].group != tc.want {
+			t.Errorf("%q: /run/mirrord-panel group %+v, want %s", tc.osRelease, e, tc.want)
+		}
+		unit, _ := os.ReadFile(filepath.Join(dest, "etc/systemd/system/mirrord-panel.service"))
+		if !strings.Contains(string(unit), " -proxy-user "+tc.want+" ") {
+			t.Errorf("%q: panel -proxy-user not %s:\n%s", tc.osRelease, tc.want, unit)
+		}
 	}
 }
 

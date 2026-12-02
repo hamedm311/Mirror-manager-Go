@@ -195,10 +195,7 @@ func (a *Agent) CheckHealth(ctx context.Context, mirrorID string) (health.Result
 	if !res.Upstream.IsZero() {
 		hc.UpstreamMtime = res.Upstream.Unix()
 	}
-	if _, err := a.store.InsertHealthCheck(ctx, hc); err != nil {
-		return res, err
-	}
-	if err := a.store.UpdateHealth(ctx, m.ID, string(res.State), hc.Detail, now); err != nil {
+	if _, err := a.store.RecordHealthCheck(ctx, hc); err != nil {
 		return res, err
 	}
 	if st.Health != string(res.State) {

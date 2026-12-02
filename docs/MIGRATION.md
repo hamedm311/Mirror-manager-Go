@@ -124,10 +124,12 @@ Answer these **before** phase 2. Record the answers in the change ticket.
    for m in /mnt /mnt2 /mnt3; do printf '%s %s\n' "$m" "$(findmnt -no UUID "$m")"; done
    ```
 
-6. **Distribution family.** The old system used `/etc/nginx/sites-enabled` and
-   `/var/spool/cron/crontabs/root`, which are Debian/Ubuntu conventions.
-   `install.sh` defaults to the RHEL nginx group `nginx`. On Debian/Ubuntu,
-   pass `--nginx-group www-data`.
+6. **Distribution family.** Production is **Ubuntu** (confirmed by the
+   owner). `install.sh` reads `/etc/os-release` and uses the nginx worker
+   group `www-data` there (and `nginx` on RHEL-family hosts); check the
+   `nginx worker group:` line it prints. The host is Ubuntu 24.04
+   (systemd 255), which supports every directive in the units (they need
+   systemd >= 248).
 7. **Time zone of the host** (cron uses it): `timedatectl show -p Timezone --value`.
    This value is `ZONE` in the `-cron-tz` flags below. mirrord schedules are
    always UTC.
@@ -175,7 +177,7 @@ Rollback: none needed.
 ```sh
 cd /root/mirrord-src
 deploy/install.sh --binary bin/mirrord --dry-run            # review every change
-deploy/install.sh --binary bin/mirrord                      # add --nginx-group www-data on Debian/Ubuntu
+deploy/install.sh --binary bin/mirrord                      # nginx group detected (www-data on Ubuntu)
 ```
 
 What this installs:
@@ -741,8 +743,8 @@ the same. The root-run old fetcher can write into the chowned trees.
 
 Notes:
 
-- If nginx does not use group `nginx` for its workers, pass
-  `--nginx-group` to `install.sh`: it sets the group of `/run/mirrord-fetcher`
+- install.sh detects the nginx worker group (`www-data` on Ubuntu). If nginx
+  runs its workers under another group, pass `--nginx-group` to `install.sh`: it sets the group of `/run/mirrord-fetcher`
   (and of `/run/mirrord-panel`).
 - Access-log statistics start fresh in mirrord. The old
   `/opt/mirror-manager/var/logs/od-access` is not imported.
