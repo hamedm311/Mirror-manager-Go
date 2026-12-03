@@ -16,6 +16,46 @@ crontab that ran before it. It is a single static Go binary.
   `/status/`, `mirrors.json`, `setup.sh`) and the rsyncd module file.
 - **Admin panel.** The panel has roles, TOTP for admins and an audit log.
 
+## Quick install on the production server (Ubuntu 24.04)
+
+One command, as root on the mirror host. It downloads the latest release
+bundle, checks its sha256, unpacks it into `/root/mirrord/current` and runs
+`deploy/setup-production.sh` (phases 0–1 of [docs/MIGRATION.md](docs/MIGRATION.md):
+checks, backup, install, configure, plan, start in **shadow** mode). It asks
+before every step and never touches the old system.
+
+While the repository is **private**, give a GitHub token with read access
+(it is read without echo, so it stays out of the shell history):
+
+```sh
+read -rsp 'GitHub token: ' GH_TOKEN && echo && export GH_TOKEN
+curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+  https://raw.githubusercontent.com/hamedm311/Mirror-manager-Go/main/get.sh | sudo -E bash -s -- all
+```
+
+If the repository is made public, no token is needed:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hamedm311/Mirror-manager-Go/main/get.sh | sudo bash -s -- all
+```
+
+Other steps use the same command with another argument, or run the unpacked
+script directly:
+
+```sh
+sudo /root/mirrord/current/deploy/setup-production.sh preflight     # read-only checks only
+sudo /root/mirrord/current/deploy/setup-production.sh panel --domain <panel host> --allow <VPN CIDR>
+sudo /root/mirrord/current/deploy/setup-production.sh report --since 7d   # after 7 days in shadow
+sudo /root/mirrord/current/deploy/setup-production.sh help
+```
+
+`MIRRORD_VERSION=v0.1.0` pins a release (default: latest). Phase 2 and later
+(going live) are manual: [docs/MIGRATION.md](docs/MIGRATION.md).
+
+**Publishing a release** (maintainers): `VERSION=vX.Y.Z scripts/make-bundle.sh`,
+then attach `dist/mirrord-vX.Y.Z-linux-amd64.tar.gz` and its `.sha256` to a
+GitHub release with tag `vX.Y.Z`.
+
 ## Architecture in ten lines
 
 ```
