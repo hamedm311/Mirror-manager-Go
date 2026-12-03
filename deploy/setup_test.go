@@ -71,3 +71,30 @@ func TestSetupFillsVolumeUUIDs(t *testing.T) {
 		t.Errorf("volume_mounts = %q", mounts)
 	}
 }
+
+func TestSetupAddsDebianTrace(t *testing.T) {
+	bash := needBash(t)
+	f := filepath.Join(t.TempDir(), "mirrors.yaml")
+	in := "mirrors:\n  - id: debian\n    path: /mnt2/debian\n    profile: legacy-rhel\n    health:\n      kind: apt\n      sentinel: project/trace/master\n  - id: debian-security\n    health:\n      kind: apt\n"
+	if err := os.WriteFile(f, []byte(in), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sourceSetup(t, bash, "yaml_add_trace "+f+" debian mirror.hostbaran.com")
+	got, _ := os.ReadFile(f)
+	want := strings.Replace(in, "    profile: legacy-rhel\n", "    profile: legacy-rhel\n    trace:\n      file: project/trace/mirror.hostbaran.com\n      hostname: mirror.hostbaran.com\n", 1)
+	if string(got) != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+	// second run: already there, file unchanged, exit 2
+	out := sourceSetup(t, bash, "rc=0; yaml_add_trace "+f+" debian mirror.hostbaran.com || rc=$?; echo rc=$rc")
+	if !strings.Contains(out, "rc=2") {
+		t.Errorf("rerun: %s", out)
+	}
+	out = sourceSetup(t, bash, "rc=0; yaml_add_trace "+f+" nope mirror.hostbaran.com || rc=$?; echo rc=$rc")
+	if !strings.Contains(out, "rc=1") {
+		t.Errorf("missing mirror: %s", out)
+	}
+	if again, _ := os.ReadFile(f); string(again) != want {
+		t.Error("file changed by a failed run")
+	}
+}

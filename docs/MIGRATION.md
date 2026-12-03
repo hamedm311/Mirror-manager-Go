@@ -27,7 +27,13 @@ sudo deploy/setup-production.sh preflight      # read-only checks (0.1)
 sudo deploy/setup-production.sh all            # backup, install, configure, plan, shadow (0.2–1.1); asks before each
 sudo deploy/setup-production.sh panel --domain <panel host> --allow <VPN CIDR>[,<CIDR>]
 sudo deploy/setup-production.sh report --since 7d   # after the window (1.3, 1.4)
+sudo deploy/setup-production.sh debian-trace        # debian's own project/trace/mirror.hostbaran.com (as in the cron days)
 ```
+
+`plan` fails only on the comparison with the **current** old system (its
+crontab and DB). The comparison with the pre-manager crontab backup is
+written to `plan-pre-manager-*.txt` for reference: it shows changes the old
+manager made since, not mirrord differences.
 
 It never touches the old services, cron, the webroot, the volumes or the
 caches, opens the old DB read-only, and never turns shadow mode off. Phase 2

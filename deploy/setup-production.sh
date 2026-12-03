@@ -14,6 +14,8 @@
 #               mode (it records decisions, executes nothing)
 #   panel       nginx vhost for the panel (allow-list), start the panel, first admin
 #   report      after the shadow window: shadow-report + cutover-check
+#   debian-trace  give the debian mirror its own trace file
+#               project/trace/<host> (as in the cron days); --host NAME
 #   status      services and `mirrord ctl status`
 #   all         preflight, backup, install, configure, plan, shadow (asks before each)
 #
@@ -49,6 +51,8 @@ PANEL_ALLOW=""
 PANEL_CERT=""
 PANEL_KEY=""
 PANEL_ADMIN=admin
+TRACE_HOST=mirror.hostbaran.com
+TRACE_MIRROR=debian
 
 # ---------------------------------------------------------------- output
 if [ -t 1 ]; then
@@ -88,6 +92,8 @@ Options:
   --allow CIDR[,CIDR]   panel: networks allowed to reach the panel (required)
   --cert FILE --key FILE  panel: TLS files (default /etc/nginx/ssl/<domain>_EC256/)
   --admin NAME          panel: first admin login (default admin)
+  --host NAME           debian-trace: trace host name (default $TRACE_HOST)
+  --mirror ID           debian-trace: mirror id (default $TRACE_MIRROR)
 EOF
 }
 
@@ -494,6 +500,59 @@ cmd_report() {
 	[ "$rc" = 0 ] && [ "$rc2" = 0 ]
 }
 
+# ---------------------------------------------------------------- debian-trace
+# yaml_add_trace FILE ID HOST: insert "trace:" before the "health:" key of
+# mirror ID (the field order mirrors.yaml is written in). Exit 2 if the
+# mirror already has a trace, 1 if it is missing, 3 if it has no health key.
+yaml_add_trace() {
+	local f=$1 id=$2 host=$3 tmp rc=0
+	tmp=$(mktemp "$f.XXXXXX")
+	awk -v id="$id" -v host="$host" '
+		/^  - id: / { inblk = ($3 == id); if (inblk) found = 1 }
+		inblk && /^    trace:/ { have = 1 }
+		inblk && /^    health:/ && !have && !done {
+			print "    trace:"
+			print "      file: project/trace/" host
+			print "      hostname: " host
+			done = 1
+		}
+		{ print }
+		END { if (!found) exit 1; if (have) exit 2; if (!done) exit 3 }' "$f" >"$tmp" || rc=$?
+	if [ "$rc" = 0 ]; then cat "$tmp" >"$f"; fi
+	rm -f "$tmp"
+	return "$rc"
+}
+
+cmd_debian_trace() {
+	need_root
+	[ -x "$MIRRORD" ] || die "mirrord is not installed"
+	local f=$CONF/mirrors.yaml
+	[ -f "$f" ] || die "$f missing"
+	case $TRACE_HOST in ''|*[!a-z0-9.-]*|.*|*.) die "bad --host: $TRACE_HOST" ;; esac
+	step "Trace project/trace/$TRACE_HOST for mirror $TRACE_MIRROR"
+	install -d -m 0700 "$WORK"
+	local bak; bak=$WORK/mirrors.yaml.pre-trace-$(ts)
+	cp -a "$f" "$bak"
+	local rc=0
+	yaml_add_trace "$f" "$TRACE_MIRROR" "$TRACE_HOST" || rc=$?
+	case $rc in
+		0) ok "added (backup: $bak)" ;;
+		2) ok "$TRACE_MIRROR already has a trace: nothing to do"; return 0 ;;
+		1) die "mirror $TRACE_MIRROR not found in $f" ;;
+		*) die "mirror $TRACE_MIRROR has no health: key — add the trace by hand" ;;
+	esac
+	if ! "$MIRRORD" check-config -dir "$CONF" >"$WORK/check-config-trace.txt" 2>&1; then
+		cp -a "$bak" "$f"
+		cat "$WORK/check-config-trace.txt"
+		die "check-config failed: $f restored from $bak"
+	fi
+	grep -A1 "^# $TRACE_MIRROR " "$WORK/check-config-trace.txt" | tail -n 1 | sed 's/^/        /'
+	ok "config valid: the trace is written after each successful sync and excluded from --delete"
+	if systemctl is-active --quiet mirrord-agent; then
+		"$MIRRORD" ctl reload && ok "agent reloaded"
+	fi
+}
+
 # ---------------------------------------------------------------- status
 cmd_status() {
 	local u
@@ -548,6 +607,8 @@ while [ $# -gt 0 ]; do
 		--cert)     PANEL_CERT=${2:?}; shift 2 ;;
 		--key)      PANEL_KEY=${2:?}; shift 2 ;;
 		--admin)    PANEL_ADMIN=${2:?}; shift 2 ;;
+		--host)     TRACE_HOST=${2:?}; shift 2 ;;
+		--mirror)   TRACE_MIRROR=${2:?}; shift 2 ;;
 		-h|--help)  CMD=help; shift ;;
 		*) die "unknown option: $1 (see $PROG help)" ;;
 	esac
@@ -555,6 +616,7 @@ done
 
 case $CMD in
 	preflight|backup|install|configure|plan|shadow|panel|report|status|all) "cmd_$CMD" ;;
+	debian-trace) cmd_debian_trace ;;
 	help|-h|--help) usage ;;
 	*) usage >&2; die "unknown command: $CMD" ;;
 esac
