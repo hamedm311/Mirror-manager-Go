@@ -4,13 +4,13 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/hamedm311/Mirror-manager-Go/main/get.sh | sudo bash -s -- all
 #
-# While the repository is private, a GitHub token with read access to it is
-# needed: put it in GH_TOKEN (see README), or the script asks for it on the
-# terminal (input hidden). The token is only sent to api.github.com and is
-# never written to disk.
+# The repository is public, so no token is needed. If it is ever made
+# private again, put a read-only GitHub token in GH_TOKEN (or the script asks
+# for it on the terminal, input hidden); it is only sent to GitHub and never
+# written to disk.
 #
 # Environment:
-#   GH_TOKEN          GitHub token (private repository)
+#   GH_TOKEN          GitHub token (only for a private repository)
 #   MIRRORD_VERSION   release tag, e.g. v0.1.0 (default: the latest release)
 #   MIRRORD_DIR       where bundles are unpacked (default /root/mirrord)
 set -euo pipefail

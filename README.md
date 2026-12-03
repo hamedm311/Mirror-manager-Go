@@ -24,17 +24,6 @@ bundle, checks its sha256, unpacks it into `/root/mirrord/current` and runs
 checks, backup, install, configure, plan, start in **shadow** mode). It asks
 before every step and never touches the old system.
 
-While the repository is **private**, give a GitHub token with read access
-(it is read without echo, so it stays out of the shell history):
-
-```sh
-read -rsp 'GitHub token: ' GH_TOKEN && echo && export GH_TOKEN
-curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
-  https://raw.githubusercontent.com/hamedm311/Mirror-manager-Go/main/get.sh | sudo -E bash -s -- all
-```
-
-If the repository is made public, no token is needed:
-
 ```sh
 curl -fsSL https://raw.githubusercontent.com/hamedm311/Mirror-manager-Go/main/get.sh | sudo bash -s -- all
 ```
