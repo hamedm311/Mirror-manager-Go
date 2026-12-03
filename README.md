@@ -82,6 +82,11 @@ go test -count=1 ./...
 
 ## Installing
 
+**Production host (Ubuntu 24.04), replacing the old system:** build the
+bundle with `scripts/make-bundle.sh`, copy `dist/mirrord-<version>-linux-amd64.tar.gz`
+to the host, unpack it and run `sudo deploy/setup-production.sh all`
+(phases 0–1 of [docs/MIGRATION.md](docs/MIGRATION.md); `help` lists every step).
+
 `deploy/install.sh` installs a **prebuilt** binary. It never builds anything.
 It is idempotent and never overwrites an existing config:
 

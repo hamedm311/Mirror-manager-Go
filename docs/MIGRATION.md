@@ -13,6 +13,26 @@ clean-up, 30 days after the end.
 - Design: [ARCHITECTURE.md](ARCHITECTURE.md).
 - The intended argv differences: [ADR 0001](adr/0001-rsync-profiles.md).
 
+## Guided script for phases 0 and 1
+
+`deploy/setup-production.sh` automates phase 0 and phase 1 on the Ubuntu
+host from the release bundle (`scripts/make-bundle.sh` builds
+`dist/mirrord-<version>-linux-amd64.tar.gz`: `bin/mirrord`, `deploy/`,
+`docs/`). Each subcommand is one step below and can be rerun:
+
+```sh
+tar -xzf mirrord-<version>-linux-amd64.tar.gz -C /root && cd /root/mirrord-<version>-linux-amd64
+sha256sum -c SHA256SUMS
+sudo deploy/setup-production.sh preflight      # read-only checks (0.1)
+sudo deploy/setup-production.sh all            # backup, install, configure, plan, shadow (0.2–1.1); asks before each
+sudo deploy/setup-production.sh panel --domain <panel host> --allow <VPN CIDR>[,<CIDR>]
+sudo deploy/setup-production.sh report --since 7d   # after the window (1.3, 1.4)
+```
+
+It never touches the old services, cron, the webroot, the volumes or the
+caches, opens the old DB read-only, and never turns shadow mode off. Phase 2
+and later stay manual, as described below.
+
 ## Overview
 
 | Phase | What changes for users | Rollback |
@@ -625,7 +645,7 @@ tar -C /mnt/mirror.hostbaran.com -xzf /root/mirrord-cutover/old-site.tgz
 4. Apply and test:
 
    ```sh
-   systemctl restart rsyncd 2>/dev/null || systemctl restart rsync   # unit name differs per distro
+   systemctl restart rsync          # Ubuntu unit name (rsyncd on RHEL)
    rsync rsync://localhost/ ; rsync --list-only rsync://localhost/debian/ | head -3
    ```
 
@@ -693,7 +713,7 @@ ls /etc/nginx/mirrord/            # 00-od-logformat.conf, ondemand-<id>.conf
 
 # 3. start the new fetcher beside the old one (it gets no traffic yet)
 systemctl enable --now mirrord-fetcher
-ls -l /run/mirrord-fetcher/       # fetch.sock (group nginx, 0660), admin.sock (0600)
+ls -l /run/mirrord-fetcher/       # fetch.sock (group www-data on Ubuntu, 0660), admin.sock (0600)
 
 # 4. nginx swap: old instant vhosts + old log_format out, the mirrord include in
 mkdir -p /root/mirrord-cutover/old-ondemand
