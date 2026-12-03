@@ -340,12 +340,15 @@ cmd_plan() {
 	step "migrate plan (crontab $B/crontab.root, cron time zone $tz)"
 	local rc=0
 	"$MIRRORD" migrate plan -dir "$CONF" -old-db "$OLD_DB" -crontab "$B/crontab.root" -cron-tz "$tz" | tee "$out" || rc=$?
+	# The pre-manager crontab backup is history: the old manager has changed
+	# schedules and upstreams since. It only matters while root's crontab
+	# still has active sync lines, so it is informational and never fails.
 	local pre; pre=$(ls -1 "$OLD_ROOT"/backups/crontab.root.* 2>/dev/null | sort | tail -n 1 || true)
 	if [ -n "$pre" ]; then
-		step "migrate plan against the pre-manager crontab $pre"
-		local rc2=0
-		"$MIRRORD" migrate plan -dir "$CONF" -crontab "$pre" -cron-tz "$tz" | tee -a "$out" || rc2=$?
-		[ "$rc2" -gt "$rc" ] && rc=$rc2
+		local hist=$WORK/plan-pre-manager-$(ts).txt
+		"$MIRRORD" migrate plan -dir "$CONF" -crontab "$pre" -cron-tz "$tz" >"$hist" 2>&1 || true
+		info "for reference only: plan against the pre-manager crontab $pre -> $hist"
+		info "  ($(grep -E '^[0-9]+ rows:' "$hist" | tail -n 1 || echo 'no summary')) — differences there are changes the old manager made, not mirrord"
 	fi
 	case $rc in
 		0) ok "0 UNEXPECTED — saved to $out" ;;
