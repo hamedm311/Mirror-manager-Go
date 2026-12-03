@@ -20,6 +20,7 @@ API=https://api.github.com/repos/$REPO
 VERSION=${MIRRORD_VERSION:-latest}
 DIR=${MIRRORD_DIR:-/root/mirrord}
 
+have_tty() { { : </dev/tty; } 2>/dev/null; }
 die() { printf 'get.sh: %s\n' "$*" >&2; exit 1; }
 say() { printf '==> %s\n' "$*"; }
 
@@ -40,7 +41,7 @@ if [ "$VERSION" = latest ]; then rel_url=$API/releases/latest; else rel_url=$API
 
 if [ -n "$TOKEN" ]; then auth=(-H "Authorization: Bearer $TOKEN"); fi
 if ! rel=$(gh_get "$rel_url" -H 'Accept: application/vnd.github+json' 2>/dev/null); then
-	if [ -z "$TOKEN" ] && [ -r /dev/tty ]; then
+	if [ -z "$TOKEN" ] && have_tty; then
 		read -r -s -p "GitHub token (repository is private): " TOKEN </dev/tty; echo >&2
 		[ -n "$TOKEN" ] || die "no token"
 		auth=(-H "Authorization: Bearer $TOKEN")
@@ -82,13 +83,14 @@ tar -C "$tmp" -xzf "$tmp/$BNAME" --no-same-owner
 (cd "$tmp/$NAME" && sha256sum -c --quiet SHA256SUMS) || die "bundle contents do not match SHA256SUMS"
 mv "$tmp/$NAME" "$DIR/$NAME"
 ln -sfn "$NAME" "$DIR/current"
+rm -rf -- "$tmp"; trap - EXIT   # exec below would skip the EXIT trap
 say "bundle ready: $DIR/current -> $NAME ($("$DIR/$NAME/bin/mirrord" version))"
 
 [ $# -gt 0 ] || set -- all
 say "deploy/setup-production.sh $*"
 cd "$DIR/$NAME"
 # stdin is this script when piped from curl: give the setup its terminal back
-if [ -r /dev/tty ] && { : </dev/tty; } 2>/dev/null; then
+if have_tty; then
 	exec bash deploy/setup-production.sh "$@" </dev/tty
 fi
 exec bash deploy/setup-production.sh "$@"
