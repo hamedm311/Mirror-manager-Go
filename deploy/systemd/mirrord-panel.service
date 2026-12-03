@@ -8,8 +8,10 @@
 [Unit]
 Description=mirrord panel (admin web UI)
 Documentation=file:///usr/local/share/mirrord/ARCHITECTURE.md
-# The panel starts without the agent (it shows "agent unreachable"), but is
-# ordered after it so a boot brings both up in a sensible order.
+# The panel reads the agent's live WAL database read-only: it needs the
+# agent running (the agent creates mirrord.db and keeps its -wal/-shm, which
+# the panel may read but never create). If the agent is down at start, the
+# panel exits and Restart= retries until it is back.
 Wants=mirrord-agent.service
 After=mirrord-agent.service
 

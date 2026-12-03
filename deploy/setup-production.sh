@@ -459,7 +459,11 @@ cmd_panel() {
 	fi
 
 	step "mirrord-panel"
+	if ! systemctl is-active --quiet mirrord-agent; then
+		die "mirrord-agent is not running: the panel reads its database. Run '$PROG shadow' first"
+	fi
 	systemctl enable --now mirrord-panel
+	systemctl restart mirrord-panel   # a unit left failing by an older version starts fresh
 	sleep 1
 	systemctl is-active --quiet mirrord-panel && ok "mirrord-panel active" || { journalctl -u mirrord-panel -n 20 --no-pager; die "mirrord-panel failed"; }
 
