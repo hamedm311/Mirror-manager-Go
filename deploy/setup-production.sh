@@ -288,22 +288,29 @@ cmd_configure() {
 	step "import-legacy (old DB read-only)"
 	local imp=$WORK/import
 	install -d -m 0700 "$imp"
+	# Is the installed mirrors.yaml still the untouched previous import? Then a
+	# rerun may replace it with the new import (a hand-edited file is kept).
+	local prev_import=0
+	if [ -f "$CONF/mirrors.yaml" ] && [ -f "$imp/mirrors.yaml" ] && cmp -s "$CONF/mirrors.yaml" "$imp/mirrors.yaml"; then
+		prev_import=1
+	fi
 	if "$MIRRORD" import-legacy -db "$OLD_DB" -out "$imp" -force >"$imp/import.log" 2>&1; then
 		ok "wrote $imp/mirrors.yaml and $imp/ondemand.yaml"
 	else
 		cat "$imp/import.log"; die "import-legacy failed"
 	fi
-	grep -iE 'warn' "$imp/import.log" | sed 's/^/        /' || true
+	grep -E '^[[:space:]]*warning:' "$imp/import.log" | sed 's/^[[:space:]]*/        /' || true
 	info "full output: $imp/import.log  — read every warning"
 	diff -u "$DEPLOY/examples/mirrors.yaml" "$imp/mirrors.yaml" >"$imp/diff-vs-example.txt" || true
 	info "difference to the curated example: $imp/diff-vs-example.txt"
 
 	step "mirrors.yaml"
 	local src=${MIRRORS_SRC:-$imp/mirrors.yaml}
-	if [ -f "$CONF/mirrors.yaml" ] && [ -z "$MIRRORS_SRC" ]; then
-		ok "$CONF/mirrors.yaml already exists: kept (use --mirrors FILE to replace it)"
+	if [ -f "$CONF/mirrors.yaml" ] && [ -z "$MIRRORS_SRC" ] && [ "$prev_import" = 0 ]; then
+		ok "$CONF/mirrors.yaml already exists and was edited by hand: kept (use --mirrors FILE to replace it)"
 	else
 		[ -f "$src" ] || die "no such file: $src"
+		[ "$prev_import" = 1 ] && [ -z "$MIRRORS_SRC" ] && info "$CONF/mirrors.yaml is the unedited previous import: replacing it with the new import"
 		info "installing $src"
 		confirm "Install it as $CONF/mirrors.yaml?" || die "aborted (edit it, then rerun with --mirrors FILE)"
 		[ -f "$CONF/mirrors.yaml" ] && cp -a "$CONF/mirrors.yaml" "$WORK/mirrors.yaml.bak-$(ts)"

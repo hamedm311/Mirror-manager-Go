@@ -460,7 +460,7 @@ func (im *importer) convertTask(id string, mr, t row, scheds map[int64]row, eps 
 		m.Health.Kind = k
 	} else {
 		m.Health.Kind = "generic"
-		w("health kind generic needs a sentinel file: set health.sentinel by hand")
+		w("health kind generic: without health.sentinel the old fallback file set is searched (Release, repomd.xml, SHA256SUMS, ls-lR.gz, *.db, ...)")
 	}
 	m.Volume = im.volumeFor(m.Path)
 	if m.Volume == "" {
@@ -496,7 +496,18 @@ func (im *importer) convertTask(id string, mr, t row, scheds map[int64]row, eps 
 			}
 		}
 		if tr != "" {
-			m.Trace = &config.Trace{File: tr, Hostname: filepath.Base(tr)}
+			// The old worker used trace_file_rel both as the health sentinel and
+			// as a file it overwrote with `date -u` after every successful sync.
+			// Only a Debian-style own trace (<...>/trace/<this mirror's FQDN>)
+			// stays a trace; an upstream file (Release, TIME, ls-lR.gz,
+			// project/trace/master, ...) becomes the health sentinel only, so
+			// mirrord never overwrites upstream content.
+			if trace := OwnTrace(tr); trace != nil {
+				m.Trace = trace
+			} else {
+				m.Health.Sentinel = tr
+				w("trace_file_rel %s is an upstream file: used as health.sentinel only (the old worker overwrote it with a date after every sync; mirrord does not)", tr)
+			}
 		}
 	}
 
@@ -659,6 +670,17 @@ func (im *importer) convertRsync(m *config.Mirror, t row, w func(string, ...any)
 		w("trace %s is now excluded from deletion (--exclude=/%s)", m.Trace.File, m.Trace.File)
 	}
 	return exact
+}
+
+// OwnTrace returns the mirror's own Debian-style trace for an old
+// trace_file_rel of the form <...>/trace/<FQDN>, or nil when the path names an
+// upstream file that may only serve as the health sentinel.
+func OwnTrace(rel string) *config.Trace {
+	base := filepath.Base(rel)
+	if filepath.Base(filepath.Dir(rel)) == "trace" && config.ValidHostname(base) {
+		return &config.Trace{File: rel, Hostname: base}
+	}
+	return nil
 }
 
 // Match is the result of MatchFlags.

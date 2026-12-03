@@ -168,3 +168,26 @@ Not argv but behaviour, recorded by the importer as warnings:
 - `mirrord import-legacy` picks the profile by exact match of the old
   `flags_json`. Unknown flag sets become `rsync-archive` + `enabled: false` +
   a warning, so they are never silently changed.
+
+## Addendum (2026-12-03): findings from the first production import
+
+The real old DB differs from the reconstructed crontab:
+
+- **Two more flag sets** used by the old manager: `-rlptvSH --partial` with
+  `--delete-after` (mariadb), and `-rlptvSH --partial … --delay-updates`
+  with `--delete-after` or `--delete-delay` (debian-security, debian-cd,
+  freebsd, gentoo, gentoo-portage, alpine, mxlinux, mxlinux-iso). They are
+  the profiles `legacy-partial` and `legacy-partial-delay`, with the same
+  flag order as before (flags, delete, `--delay-updates`).
+- **`trace_file_rel` was a sentinel, not a trace.** The old worker used it as
+  the health sentinel *and* overwrote it with `date -u` after every
+  successful sync. On production it names upstream files (`dists/wilma/Release`,
+  `ls-lR.gz`, `project/trace/master`, `TIME`, `products.inf3`, …), so the old
+  system replaced real upstream metadata with a date line until the next
+  sync. The importer now keeps it as a trace only for `<…>/trace/<FQDN>`;
+  anything else becomes `health.sentinel` only, and mirrord never writes it.
+- **`health.kind: generic` no longer needs a sentinel**: without one it
+  searches the old fallback file set (Release, repomd.xml, SHA256SUMS,
+  sha256sum.txt, ls-lR.gz, MANIFEST, *.db, last-updated, lastupdate, TIMESTAMP).
+- **Instant mirrors with an `http://` origin** are accepted when
+  `insecure_tls: true`, which is how the old `allow_insecure_origin` behaved.

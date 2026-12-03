@@ -151,7 +151,7 @@ func newOriginClient(cc clientConfig) *http.Client {
 			if len(via) > maxRedirects {
 				return fmt.Errorf("%w: more than %d redirects", ErrRedirectBlocked, maxRedirects)
 			}
-			if req.URL.Scheme != "https" {
+			if req.URL.Scheme != "https" && !(req.URL.Scheme == "http" && cc.insecureTLS) {
 				return fmt.Errorf("%w: scheme %q", ErrRedirectBlocked, req.URL.Scheme)
 			}
 			if h := strings.ToLower(req.URL.Hostname()); !cc.allowedHosts[h] {

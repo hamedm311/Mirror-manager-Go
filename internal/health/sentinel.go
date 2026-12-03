@@ -94,6 +94,20 @@ var kinds = map[string]kindSpec{
 			return false
 		},
 	},
+	// No layout known: the old system's fallback file set (validators.py
+	// generic), plus common top-level timestamp files. A configured
+	// health.sentinel always wins.
+	"generic": {
+		maxDepth: 4,
+		match: func(dir []string, name string) bool {
+			switch name {
+			case "InRelease", "Release", "repomd.xml", "SHA256SUMS", "sha256sum.txt",
+				"ls-lR.gz", "MANIFEST", "last-updated", "lastupdate", "TIMESTAMP":
+				return true
+			}
+			return len(name) > 3 && strings.HasSuffix(name, ".db")
+		},
+	},
 	"iso": {
 		maxDepth: 4,
 		match: func(dir []string, name string) bool {

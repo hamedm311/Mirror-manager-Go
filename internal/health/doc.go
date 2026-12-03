@@ -12,7 +12,8 @@
 //     package directories pruned, symlinked directories never followed):
 //     apt dists/<suite>/InRelease|Release, yum repodata/repomd.xml, pacman
 //     *.db, bsd TIMESTAMP/CHECKSUM.SHA256*, gentoo timestamp.chk|.x|.mirmon,
-//     iso SHA256SUMS/CHECKSUM*, generic the configured sentinel. A configured
+//     iso SHA256SUMS/CHECKSUM*, generic the old system's fallback set
+//     (Release, repomd.xml, SHA256SUMS, ls-lR.gz, MANIFEST, *.db, ...). A configured
 //     health.sentinel always wins over the kind's search.
 //  3. Upstream: the same relative path on the mirror's first upstream, listed
 //     with `rsync --list-only` run with TZ=UTC; the printed date and time are

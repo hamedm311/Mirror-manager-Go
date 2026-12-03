@@ -138,7 +138,6 @@ func TestValidationErrors(t *testing.T) {
 		{"trace absolute", func(c *Config) { c.Mirrors[1].Trace.File = "/etc/passwd" }, "mirrors[1].trace.file"},
 		{"trace hostname", func(c *Config) { c.Mirrors[1].Trace.Hostname = "bad host" }, "mirrors[1].trace.hostname"},
 		{"health kind", func(c *Config) { c.Mirrors[1].Health.Kind = "rpm" }, "mirrors[1].health.kind"},
-		{"generic needs sentinel", func(c *Config) { c.Mirrors[1].Health.Kind = "generic" }, "mirrors[1].health.sentinel"},
 		{"web name dup", func(c *Config) { c.Mirrors[1].WebName = "ubuntu" }, "mirrors[1].web_name: duplicate"},
 		{"web name slash", func(c *Config) { c.Mirrors[1].WebName = "a/b" }, "mirrors[1].web_name"},
 		{"web name of the English pages", func(c *Config) { c.Mirrors[1].WebName = "en" }, "mirrors[1].web_name: \"en\" is reserved"},
@@ -228,6 +227,27 @@ func TestUnder(t *testing.T) {
 	for _, tt := range tests {
 		if got := Under(tt.path, tt.dir); got != tt.want {
 			t.Errorf("Under(%q, %q) = %v", tt.path, tt.dir, got)
+		}
+	}
+}
+
+func TestOnDemandHTTPOriginNeedsInsecure(t *testing.T) {
+	for _, tc := range []struct {
+		origin   string
+		insecure bool
+		ok       bool
+	}{
+		{"https://repo.example.com", false, true},
+		{"http://repo.example.com", false, false},
+		{"http://repo.example.com", true, true}, // old allow_insecure_origin
+		{"ftp://repo.example.com", true, false},
+	} {
+		c := validConfig(t)
+		c.OnDemand[0].Origin = tc.origin
+		c.OnDemand[0].InsecureTLS = tc.insecure
+		err := c.Validate()
+		if (err == nil) != tc.ok {
+			t.Errorf("origin %s insecure=%v: err=%v, want ok=%v", tc.origin, tc.insecure, err, tc.ok)
 		}
 	}
 }

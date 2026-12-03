@@ -269,7 +269,7 @@ func (f *Fetcher) Reload(mirrors []config.OnDemand) error {
 	next := make(map[string]*mirror, len(mirrors))
 	for _, o := range mirrors {
 		u, err := url.Parse(o.Origin)
-		if err != nil || u.Host == "" || u.Scheme != "https" {
+		if err != nil || u.Host == "" || !(u.Scheme == "https" || (u.Scheme == "http" && o.InsecureTLS)) {
 			return fmt.Errorf("instant mirror %s: bad origin %q", o.ID, o.Origin)
 		}
 		if _, dup := next[o.ID]; dup {

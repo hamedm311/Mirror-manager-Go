@@ -180,3 +180,21 @@ func TestFindSentinelBounded(t *testing.T) {
 		}
 	})
 }
+
+// generic without a configured sentinel searches the old system's fallback
+// file set (alpine, mxlinux and other layouts without a known kind).
+func TestFindSentinelGenericFallback(t *testing.T) {
+	root := tree(t, map[string]int{
+		"last-updated":                        5,
+		"edge/main/x86_64/APKINDEX.tar.gz":    1,
+		"v3.20/releases/x86_64/sha256sum.txt": 2,
+		"README":                              0,
+	})
+	s, _, err := FindSentinel(context.Background(), root, "generic", "", WalkOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Rel != "v3.20/releases/x86_64/sha256sum.txt" {
+		t.Errorf("sentinel = %q, want the newest fallback file", s.Rel)
+	}
+}

@@ -202,8 +202,8 @@ func TestImportOld22(t *testing.T) {
 			t.Errorf("%s argv\n got %q\nwant %q", m.ID, got, wantArgv)
 		}
 	}
-	// Generic health kinds need a sentinel: the importer must say so.
-	assertWarning(t, res.Warnings, "mirror plesk-linux: health kind generic needs a sentinel")
+	// Generic health kinds fall back to the old file set: the importer says so.
+	assertWarning(t, res.Warnings, "mirror plesk-linux: health kind generic: without health.sentinel")
 	assertWarning(t, res.Warnings, "mirror ubuntu: stale marker cleanup")
 	assertWarning(t, res.Warnings, "mirror ubuntu: script /root/archive.sh was run as `/bin/sh /root/archive.sh`")
 	assertWarning(t, res.Warnings, "mirror mariadb: source \"mirror.netcologne.de::mariadb\" written as \"rsync://mirror.netcologne.de/mariadb\"")
@@ -214,12 +214,7 @@ func TestImportOld22(t *testing.T) {
 		t.Errorf("volumes = %+v", res.Volumes)
 	}
 	if err := cfg.Validate(); err != nil {
-		// Only the generic-sentinel problems are expected.
-		for _, line := range strings.Split(err.Error(), "\n") {
-			if !strings.Contains(line, "health.sentinel") {
-				t.Errorf("unexpected validation error: %s", line)
-			}
-		}
+		t.Errorf("imported config does not validate:\n%v", err)
 	}
 }
 

@@ -415,8 +415,6 @@ func (c *Config) Validate() error {
 		}
 		if m.Health.Sentinel != "" {
 			v.check(p+".health.sentinel", checkRelClean(m.Health.Sentinel))
-		} else if m.Health.Kind == "generic" {
-			v.add(p+".health.sentinel", "required for health kind generic")
 		}
 		if m.Health.MaxAge.Duration != 0 { // zero only when the schedule is invalid (reported above)
 			v.durMin(p+".health.max_age", m.Health.MaxAge, time.Hour)
@@ -460,7 +458,12 @@ func (c *Config) Validate() error {
 			}
 			domains[d] = o.ID
 		}
-		if err := checkURL(o.Origin, "https"); err != nil {
+		originScheme := "https"
+		if o.InsecureTLS && strings.HasPrefix(o.Origin, "http://") {
+			// old allow_insecure_origin: plain-http origins were allowed with it
+			originScheme = "http"
+		}
+		if err := checkURL(o.Origin, originScheme); err != nil {
 			v.add(p+".origin", "%v", err)
 		} else if u, _ := url.Parse(o.Origin); !originPath.MatchString(u.Path) || strings.Contains(u.Path, "..") {
 			v.add(p+".origin", "%q has unsafe characters in its path", o.Origin)

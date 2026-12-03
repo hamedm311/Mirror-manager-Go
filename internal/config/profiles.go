@@ -93,6 +93,16 @@ var profiles = map[string]Profile{
 		Flags: []string{"-avH", "--numeric-ids", "--partial"}, Tail: []string{"--delay-updates"},
 		DefaultDelete: DeleteAfter, AllowedDelete: []string{DeleteAfter, DeleteDelay},
 	},
+	"legacy-partial": {
+		Name: "legacy-partial", Description: "old manager flags -rlptvSH --partial (mariadb)",
+		Flags:         []string{"-rlptvSH", "--partial"},
+		DefaultDelete: DeleteAfter, AllowedDelete: []string{DeleteAfter, DeleteDelay},
+	},
+	"legacy-partial-delay": {
+		Name: "legacy-partial-delay", Description: "old manager flags -rlptvSH --partial … --delay-updates (debian-security/-cd, freebsd, gentoo, alpine, mxlinux)",
+		Flags: []string{"-rlptvSH", "--partial"}, Tail: []string{"--delay-updates"},
+		DefaultDelete: DeleteAfter, AllowedDelete: []string{DeleteAfter, DeleteDelay},
+	},
 	"legacy-arch": {
 		Name: "legacy-arch", Description: "old cron flags of archlinux/kali/kali-images",
 		Flags:         []string{"-v", "--perms", "--recursive", "--times", "--links", "--hard-links", "--partial"},
@@ -293,6 +303,9 @@ func (m Mirror) Argv(g Global, upstream string) ([]string, error) {
 	}
 	return append(argv, "--stats", upstream, m.Path+"/"), nil
 }
+
+// ValidHostname reports whether h is a valid lowercase FQDN.
+func ValidHostname(h string) bool { return checkHostname(h) == nil }
 
 // ValidExclude reports whether x is an allowed exclude pattern.
 func ValidExclude(x string) bool { return excludeRe.MatchString(x) }

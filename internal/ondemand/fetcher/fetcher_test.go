@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -771,4 +772,33 @@ func mustAddr(t *testing.T, s string) netip.Addr {
 		t.Fatal(err)
 	}
 	return a
+}
+
+// The old allow_insecure_origin also allowed a plain-http origin (production:
+// repo.jetlicense.com). mirrord keeps that only together with insecure_tls.
+func TestHTTPOriginOnlyWithInsecureTLS(t *testing.T) {
+	var hits atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		files(map[string]string{"/base/a": "plain"}, modTime)(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	h := newHarness(t, nil, func(od *config.OnDemand, _ *Options) {
+		od.Origin = srv.URL + "/base"
+		od.AllowPrivateOrigin = true
+		od.InsecureTLS = true
+		od.MaxFileMB = 4
+	})
+	wantAccel(t, h.do(http.MethodGet, "/a"), "/__od-static/od/a")
+	if b, err := os.ReadFile(filepath.Join(h.root, "a")); err != nil || string(b) != "plain" {
+		t.Fatalf("stored %q %v", b, err)
+	}
+	if hits.Load() != 1 {
+		t.Fatalf("origin hits %d", hits.Load())
+	}
+	strict := h.f.mirror("od").cfg
+	strict.InsecureTLS = false
+	if err := h.f.Reload([]config.OnDemand{strict}); err == nil {
+		t.Fatal("http origin accepted without insecure_tls")
+	}
 }
